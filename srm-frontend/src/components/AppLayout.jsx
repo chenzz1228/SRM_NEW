@@ -24,6 +24,7 @@ import {
 import {
   AppstoreOutlined,
   BellOutlined,
+  BookOutlined,
   DashboardOutlined,
   DesktopOutlined,
   FileSearchOutlined,
@@ -73,6 +74,7 @@ function buildAntdMenuItems(node) {
     "1": <SettingOutlined />,
     "2": <UserOutlined />,
     "3": <TeamOutlined />,
+    "5": <BookOutlined />,
     "151": <FileSearchOutlined />,
   };
 

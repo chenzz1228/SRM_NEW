@@ -3,6 +3,193 @@
     PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.haosen.srm.dict.mapper.DictMapper">
+    <sql id="activeTypeCondition">
+        (dt.dict_type_state IS NULL OR dt.dict_type_state != 'D')
+    </sql>
+
+    <sql id="activeItemCondition">
+        (d.item_state IS NULL OR d.item_state != 'D')
+    </sql>
+
+    <sql id="dictItemColumns">
+        d.item_id AS itemId,
+        d.dict_type_id AS dictTypeId,
+        d.item_code AS itemCode,
+        d.item_name AS itemName,
+        d.en_name AS enName,
+        d.item_value AS itemValue,
+        d.item_description AS itemDescription,
+        d.remark,
+        d.item_state AS itemState,
+        d.last_modify AS lastModify,
+        d.modify_date AS modifyDate
+    </sql>
+
+    <sql id="dictTypeColumns">
+        dt.dict_type_id AS dictTypeId,
+        dt.dict_type_name AS dictTypeName,
+        dt.dict_type_value AS dictTypeValue,
+        dt.remark,
+        dt.dict_type_state AS dictTypeState,
+        dt.last_modify AS lastModify,
+        dt.modify_date AS modifyDate,
+        (
+            SELECT COUNT(1)
+            FROM sp_dict item_count
+            WHERE item_count.dict_type_id = dt.dict_type_id
+              AND (item_count.item_state IS NULL OR item_count.item_state != 'D')
+        ) AS itemCount
+    </sql>
+
+    <select id="selectTypePage" resultType="com.haosen.srm.dict.vo.DictTypeVo">
+        SELECT
+            <include refid="dictTypeColumns"/>
+        FROM sp_dict_type dt
+        WHERE <include refid="activeTypeCondition"/>
+        <if test="dictTypeName != null and dictTypeName != ''">
+            AND dt.dict_type_name LIKE CONCAT('%', #{dictTypeName}, '%')
+        </if>
+        <if test="dictTypeValue != null and dictTypeValue != ''">
+            AND dt.dict_type_value LIKE CONCAT('%', #{dictTypeValue}, '%')
+        </if>
+        ORDER BY dt.dict_type_id DESC
+    </select>
+
+    <select id="selectItemsByTypeId" resultType="com.haosen.srm.dict.vo.DictItemVo">
+        SELECT
+            <include refid="dictItemColumns"/>
+        FROM sp_dict d
+        WHERE d.dict_type_id = #{dictTypeId}
+          AND <include refid="activeItemCondition"/>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                d.item_code LIKE CONCAT('%', #{keyword}, '%')
+                OR d.item_name LIKE CONCAT('%', #{keyword}, '%')
+                OR d.en_name LIKE CONCAT('%', #{keyword}, '%')
+                OR d.item_value LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY CAST(d.item_value AS UNSIGNED), d.item_id
+    </select>
+
+    <select id="selectTypeById" resultType="com.haosen.srm.dict.entity.SpDictType">
+        SELECT dict_type_id, dict_type_name, dict_type_value, remark,
+               dict_type_state, last_modify, modify_date
+        FROM sp_dict_type
+        WHERE dict_type_id = #{dictTypeId}
+    </select>
+
+    <select id="selectActiveTypeByValue" resultType="com.haosen.srm.dict.entity.SpDictType">
+        SELECT dict_type_id, dict_type_name, dict_type_value, remark,
+               dict_type_state, last_modify, modify_date
+        FROM sp_dict_type
+        WHERE dict_type_value = #{dictTypeValue}
+          AND (dict_type_state IS NULL OR dict_type_state != 'D')
+        LIMIT 1
+    </select>
+
+    <select id="countActiveTypeValue" resultType="long">
+        SELECT COUNT(1)
+        FROM sp_dict_type
+        WHERE dict_type_value = #{dictTypeValue}
+          AND (dict_type_state IS NULL OR dict_type_state != 'D')
+        <if test="excludeId != null">
+            AND dict_type_id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countActiveItemValue" resultType="long">
+        SELECT COUNT(1)
+        FROM sp_dict
+        WHERE dict_type_id = #{dictTypeId}
+          AND item_value = #{itemValue}
+          AND (item_state IS NULL OR item_state != 'D')
+        <if test="excludeId != null">
+            AND item_id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countActiveItemsByTypeId" resultType="long">
+        SELECT COUNT(1)
+        FROM sp_dict
+        WHERE dict_type_id = #{dictTypeId}
+          AND (item_state IS NULL OR item_state != 'D')
+    </select>
+
+    <select id="selectItemById" resultType="com.haosen.srm.dict.entity.SpDict">
+        SELECT item_id, dict_type_id, item_code, item_name, en_name, item_value,
+               item_description, remark, item_state, last_modify, modify_date
+        FROM sp_dict
+        WHERE item_id = #{itemId}
+    </select>
+
+    <insert id="insertDictType" parameterType="com.haosen.srm.dict.entity.SpDictType"
+            useGeneratedKeys="true" keyProperty="dictTypeId" keyColumn="dict_type_id">
+        INSERT INTO sp_dict_type (
+            dict_type_name, dict_type_value, remark, dict_type_state, last_modify, modify_date
+        ) VALUES (
+            #{dictTypeName}, #{dictTypeValue}, #{remark}, 'U', NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateDictType" parameterType="com.haosen.srm.dict.entity.SpDictType">
+        UPDATE sp_dict_type
+        SET dict_type_name = #{dictTypeName},
+            dict_type_value = #{dictTypeValue},
+            remark = #{remark},
+            last_modify = NOW(),
+            modify_date = NOW()
+        WHERE dict_type_id = #{dictTypeId}
+          AND (dict_type_state IS NULL OR dict_type_state != 'D')
+    </update>
+
+    <update id="logicalDeleteDictType">
+        UPDATE sp_dict_type
+        SET dict_type_state = 'D', last_modify = NOW(), modify_date = NOW()
+        WHERE dict_type_id = #{dictTypeId}
+          AND (dict_type_state IS NULL OR dict_type_state != 'D')
+    </update>
+
+    <update id="logicalDeleteItemsByTypeId">
+        UPDATE sp_dict
+        SET item_state = 'D', last_modify = NOW(), modify_date = NOW()
+        WHERE dict_type_id = #{dictTypeId}
+          AND (item_state IS NULL OR item_state != 'D')
+    </update>
+
+    <insert id="insertDictItem" parameterType="com.haosen.srm.dict.entity.SpDict"
+            useGeneratedKeys="true" keyProperty="itemId" keyColumn="item_id">
+        INSERT INTO sp_dict (
+            dict_type_id, item_code, item_name, en_name, item_value,
+            item_description, remark, item_state, last_modify, modify_date
+        ) VALUES (
+            #{dictTypeId}, #{itemCode}, #{itemName}, #{enName}, #{itemValue},
+            #{itemDescription}, #{remark}, 'U', NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateDictItem" parameterType="com.haosen.srm.dict.entity.SpDict">
+        UPDATE sp_dict
+        SET item_code = #{itemCode},
+            item_name = #{itemName},
+            en_name = #{enName},
+            item_value = #{itemValue},
+            item_description = #{itemDescription},
+            remark = #{remark},
+            item_state = #{itemState},
+            last_modify = NOW(),
+            modify_date = NOW()
+        WHERE item_id = #{itemId}
+          AND (item_state IS NULL OR item_state != 'D')
+    </update>
+
+    <update id="logicalDeleteDictItem">
+        UPDATE sp_dict
+        SET item_state = 'D', last_modify = NOW(), modify_date = NOW()
+        WHERE item_id = #{itemId}
+          AND (item_state IS NULL OR item_state != 'D')
+    </update>
+
     <select id="selectItemsByTypes" resultType="com.haosen.srm.dict.vo.DictItemRowVo">
         SELECT
             dt.dict_type_value AS dtype,
@@ -11,11 +198,12 @@
             d.item_code AS itemCode
         FROM sp_dict d
         JOIN sp_dict_type dt ON d.dict_type_id = dt.dict_type_id
-        WHERE dt.dict_type_value IN
+        WHERE (dt.dict_type_state IS NULL OR dt.dict_type_state != 'D')
+          AND dt.dict_type_value IN
         <foreach collection="types" item="type" open="(" separator="," close=")">
             #{type}
         </foreach>
-          AND (d.item_state IS NULL OR d.item_state = 'U' OR d.item_state = '1')
+          AND (d.item_state IS NULL OR d.item_state != 'D')
         ORDER BY dt.dict_type_value, CAST(d.item_value AS UNSIGNED), d.item_value
     </select>
 </mapper>
