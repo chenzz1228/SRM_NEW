@@ -12,45 +12,27 @@ import {
   Typography,
   message,
 } from "antd";
-import type { ColumnsType } from "antd/es/table";
+
 import {
   SafetyCertificateOutlined,
   SearchOutlined,
   WechatOutlined,
 } from "@ant-design/icons";
-import type { RoleRecord } from "../../../providers/dataProvider";
+
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
-export interface ButtonItem {
-  id: number;
-  resourceId: number;
-  name: string;
-  code: string;
-}
 
-export interface PermissionTreeNode {
-  id: number;
-  parentId: number;
-  name: string;
-  reskey: string;
-  buttons: ButtonItem[];
-  children?: PermissionTreeNode[];
-}
 
-interface PermissionDrawerProps {
-  open: boolean;
-  role: RoleRecord | null;
-  /** 1 = PC 菜单与按钮权限（分配权限），2 = 小程序菜单权限 */
-  menuType?: 1 | 2;
-  onClose: () => void;
-}
+
+
+
 
 const STORAGE_KEY = "srm_role_treegrid_permissions_v1";
 
 /** 后端未启动时的内置演示树（按钮数据提取自 SRM 测试库 sp_buttom 真实记录） */
-const MOCK_PC_TREE: PermissionTreeNode[] = [
+const MOCK_PC_TREE = [
   {
     id: 1,
     parentId: 0,
@@ -105,7 +87,7 @@ const MOCK_PC_TREE: PermissionTreeNode[] = [
   },
 ];
 
-const MOCK_WECHAT_TREE: PermissionTreeNode[] = [
+const MOCK_WECHAT_TREE = [
   { id: 1000000613, parentId: 0, name: "投标管理(采购端)", reskey: "CG_TBGL", buttons: [] },
   { id: 1000000619, parentId: 0, name: "询报价管理(采购端)", reskey: "CG_XBJ", buttons: [] },
   { id: 1000000625, parentId: 0, name: "报价管理(供方)", reskey: "GYS_BJGL", buttons: [] },
@@ -113,23 +95,23 @@ const MOCK_WECHAT_TREE: PermissionTreeNode[] = [
 ];
 
 /** 归一化空 children，避免 Antd Table 在叶子节点显示展开箭头 */
-function normalizeTree(nodes: PermissionTreeNode[]): PermissionTreeNode[] {
+function normalizeTree(nodes) {
   return nodes.map((n) => {
     const hasKids = n.children && n.children.length > 0;
     return {
       ...n,
-      children: hasKids ? normalizeTree(n.children!) : undefined,
+      children: hasKids ? normalizeTree(n.children) : undefined,
     };
   });
 }
 
-function buildMaps(nodes: PermissionTreeNode[]) {
-  const nodeMap = new Map<number, PermissionTreeNode>();
-  const parentMap = new Map<number, number>();
-  const allIds: number[] = [];
-  const allBtnIds: number[] = [];
+function buildMaps(nodes) {
+  const nodeMap = new Map();
+  const parentMap = new Map();
+  const allIds = [];
+  const allBtnIds = [];
 
-  const walk = (list: PermissionTreeNode[], parentId: number) => {
+  const walk = (list, parentId) => {
     list.forEach((n) => {
       nodeMap.set(n.id, n);
       parentMap.set(n.id, parentId);
@@ -144,12 +126,9 @@ function buildMaps(nodes: PermissionTreeNode[]) {
   return { nodeMap, parentMap, allIds, allBtnIds };
 }
 
-function collectDescendantIds(node: PermissionTreeNode): {
-  resIds: number[];
-  btnIds: number[];
-} {
-  const resIds: number[] = [node.id];
-  const btnIds: number[] = (node.buttons || []).map((b) => b.id);
+function collectDescendantIds(node) {
+  const resIds = [node.id];
+  const btnIds = (node.buttons || []).map((b) => b.id);
   node.children?.forEach((child) => {
     const sub = collectDescendantIds(child);
     resIds.push(...sub.resIds);
@@ -159,10 +138,10 @@ function collectDescendantIds(node: PermissionTreeNode): {
 }
 
 function collectAncestorIds(
-  id: number,
-  parentMap: Map<number, number>
-): number[] {
-  const result: number[] = [];
+  id,
+  parentMap
+) {
+  const result = [];
   let curr = parentMap.get(id);
   while (curr && curr !== 0) {
     result.push(curr);
@@ -172,12 +151,12 @@ function collectAncestorIds(
 }
 
 function filterTree(
-  nodes: PermissionTreeNode[],
-  keyword: string
-): PermissionTreeNode[] {
+  nodes,
+  keyword
+) {
   if (!keyword.trim()) return nodes;
   const kw = keyword.trim().toLowerCase();
-  const res: PermissionTreeNode[] = [];
+  const res = [];
   nodes.forEach((n) => {
     const matchedSelf =
       n.name.toLowerCase().includes(kw) ||
@@ -198,7 +177,7 @@ function filterTree(
  * 完整迁移自老系统 view/system/role/supplier/permissions.ftl + permissions.js：
  * TreeGrid 树形表格（菜单权限 + 叶子节点操作按钮权限 + 父子级联勾选）
  */
-export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
+export const RolePermissionDrawer = ({
   open,
   role,
   menuType = 1,
@@ -211,10 +190,10 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
   const [saving, setSaving] = useState(false);
   const [usingMock, setUsingMock] = useState(false);
   const [keyword, setKeyword] = useState("");
-  const [treeData, setTreeData] = useState<PermissionTreeNode[]>([]);
-  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
-  const [selectedResIds, setSelectedResIds] = useState<number[]>([]);
-  const [selectedBtnIds, setSelectedBtnIds] = useState<number[]>([]);
+  const [treeData, setTreeData] = useState([]);
+  const [expandedKeys, setExpandedKeys] = useState([]);
+  const [selectedResIds, setSelectedResIds] = useState([]);
+  const [selectedBtnIds, setSelectedBtnIds] = useState([]);
 
   const { nodeMap, parentMap, allIds, allBtnIds } = useMemo(
     () => buildMaps(treeData),
@@ -292,7 +271,7 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
   }, [open, role, menuType]);
 
   /** 父子级联勾选：勾选父节点全选所有子孙菜单及按钮，取消则全部取消 */
-  const handleToggleRow = (record: PermissionTreeNode, checked: boolean) => {
+  const handleToggleRow = (record, checked) => {
     const { resIds, btnIds } = collectDescendantIds(record);
     if (checked) {
       const ancestors = collectAncestorIds(record.id, parentMap);
@@ -312,9 +291,9 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
 
   /** 复刻老系统 selectButton：勾选按钮时自动选中该行菜单及其父级菜单 */
   const handleToggleButton = (
-    record: PermissionTreeNode,
-    btnId: number,
-    checked: boolean
+    record,
+    btnId,
+    checked
   ) => {
     if (checked) {
       setSelectedBtnIds((prev) => Array.from(new Set([...prev, btnId])));
@@ -335,7 +314,7 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
     }
 
     // 组装与老系统 permissions.js 一致的 buttons 结构：[{ id, resourceId }]
-    const buttonPayload: Array<{ id: number; resourceId: number }> = [];
+    const buttonPayload = [];
     const selectedBtnSet = new Set(selectedBtnIds);
     nodeMap.forEach((node) => {
       node.buttons?.forEach((b) => {
@@ -388,7 +367,7 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
     [selectedBtnIds]
   );
 
-  const columns: ColumnsType<PermissionTreeNode> = [
+  const columns = [
     {
       title: "菜单权限",
       dataIndex: "name",
@@ -439,7 +418,7 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
           {
             title: "操作按钮权限",
             key: "buttons",
-            render: (_: unknown, record: PermissionTreeNode) => {
+            render: (_, record) => {
               if (record.children && record.children.length > 0) {
                 return <Text type="secondary">-</Text>;
               }
@@ -474,7 +453,7 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
                 </div>
               );
             },
-          } as ColumnsType<PermissionTreeNode>[number],
+          },
         ]
       : []),
   ];
@@ -554,7 +533,7 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
             </Space>
           </Space>
 
-          <Table<PermissionTreeNode>
+          <Table
             rowKey="id"
             size="small"
             bordered
@@ -572,3 +551,4 @@ export const RolePermissionDrawer: React.FC<PermissionDrawerProps> = ({
     </Drawer>
   );
 };
+

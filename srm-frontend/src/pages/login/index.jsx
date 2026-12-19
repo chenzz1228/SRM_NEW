@@ -24,7 +24,7 @@ import {
 const { Title, Text, Paragraph } = Typography;
 const { useBreakpoint } = Grid;
 
-export const LoginPage: React.FC = () => {
+export const LoginPage = () => {
   const { mutate: login, isLoading } = useLogin();
   const screens = useBreakpoint();
   const isMobile = !screens.lg;
@@ -37,7 +37,7 @@ export const LoginPage: React.FC = () => {
     }
   }, [login]);
 
-  const onFinish = (values: { username: string; password: string }) => {
+  const onFinish = (values) => {
     login(values);
   };
 

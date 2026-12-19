@@ -7,7 +7,7 @@ import "./index.css";
 
 dayjs.locale("zh-cn");
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { dictStore, type DictOption } from "../stores/dictStore";
+import { dictStore } from "../stores/dictStore";
 
 /**
  * 批量获取数据字典 Hook（自动复用全局 dictStore 缓存，零重复请求）
@@ -7,7 +7,7 @@ import { dictStore, type DictOption } from "../stores/dictStore";
  * 用法示例：
  * const { dicts, loading, getLabel, getLabels } = useDicts(["supplier_genre", "gmp_dept"]);
  */
-export function useDicts(types: string[]) {
+export function useDicts(types) {
   const typesKey = types.join(",");
   const normalizedTypes = useMemo(
     () =>
@@ -16,7 +16,7 @@ export function useDicts(types: string[]) {
   );
 
   const [, setTick] = useState(() => dictStore.getVersion());
-  const [loading, setLoading] = useState<boolean>(() =>
+  const [loading, setLoading] = useState(() =>
     normalizedTypes.some((t) => !dictStore.has(t))
   );
 
@@ -48,7 +48,7 @@ export function useDicts(types: string[]) {
   }, [normalizedTypes]);
 
   const dicts = useMemo(() => {
-    const map: Record<string, DictOption[]> = {};
+    const map = {};
     normalizedTypes.forEach((t) => {
       map[t] = dictStore.get(t);
     });
@@ -57,7 +57,7 @@ export function useDicts(types: string[]) {
 
   /** 将单个字典值翻译为中文名称 */
   const getLabel = useCallback(
-    (type: string, value?: string | number | null): string => {
+    (type, value) => {
       if (value === undefined || value === null || value === "") return "";
       const str = String(value);
       const found = dictStore.get(type).find((item) => item.value === str);
@@ -68,7 +68,7 @@ export function useDicts(types: string[]) {
 
   /** 将逗号分隔的多选字典值翻译为中文名称数组 */
   const getLabels = useCallback(
-    (type: string, commaValues?: string | null): string[] => {
+    (type, commaValues) => {
       if (!commaValues) return [];
       return commaValues
         .split(",")
@@ -89,13 +89,13 @@ export function useDicts(types: string[]) {
 }
 
 /** 获取单个数据字典快捷 Hook */
-export function useDict(type: string) {
+export function useDict(type) {
   const { dicts, loading, isMock, getLabel, getLabels } = useDicts([type]);
   return {
     options: dicts[type] ?? [],
     loading,
     isMock,
-    getLabel: (value?: string | number | null) => getLabel(type, value),
-    getLabels: (commaValues?: string | null) => getLabels(type, commaValues),
+    getLabel: (value) => getLabel(type, value),
+    getLabels: (commaValues) => getLabels(type, commaValues),
   };
 }

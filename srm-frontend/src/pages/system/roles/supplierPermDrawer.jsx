@@ -11,7 +11,7 @@ import {
   message,
 } from "antd";
 import { ShopOutlined } from "@ant-design/icons";
-import type { RoleRecord } from "../../../providers/dataProvider";
+
 import { useDicts } from "../../../hooks/useDicts";
 
 const { useBreakpoint } = Grid;
@@ -23,7 +23,7 @@ const SUPPLIER_PERM_DICT_TYPES = [
   "marketing",
 ];
 
-function splitValues(raw?: string): string[] {
+function splitValues(raw) {
   if (!raw) return [];
   return raw
     .split(",")
@@ -31,23 +31,13 @@ function splitValues(raw?: string): string[] {
     .filter(Boolean);
 }
 
-interface SupplierPermDrawerProps {
-  open: boolean;
-  role: RoleRecord | null;
-  onClose: () => void;
-  onSaved: (updated: {
-    supplierGenre: string;
-    orgCodeGmp: string;
-    orgCode: string;
-    marketing: string;
-  }) => void;
-}
+
 
 /**
  * 完整迁移自老系统「修改查看供应商权限」弹窗 (#editRole)：
  * 字典选项统一通过全局字典仓库 useDicts 懒加载并缓存，二次打开零后端请求。
  */
-export const SupplierPermDrawer: React.FC<SupplierPermDrawerProps> = ({
+export const SupplierPermDrawer = ({
   open,
   role,
   onClose,

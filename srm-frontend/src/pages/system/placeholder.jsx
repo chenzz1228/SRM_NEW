@@ -9,8 +9,8 @@ const { Title, Text } = Typography;
  * 系统管理子菜单占位页：
  * 菜单树已从 SRM 测试库固化至前端，具体业务页面暂未实现，后期按需逐个替换对应路由组件。
  */
-export const SystemPlaceholderPage: React.FC = () => {
-  const { menuId } = useParams<{ menuId: string }>();
+export const SystemPlaceholderPage = () => {
+  const { menuId } = useParams();
   const menu = findSystemMenuById(menuId);
 
   return (

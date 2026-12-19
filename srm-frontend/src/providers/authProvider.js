@@ -1,17 +1,11 @@
-import type { AuthProvider } from "@refinedev/core";
 
-export interface UserIdentity {
-  id: string;
-  username: string;
-  name: string;
-  role: string;
-  department: string;
-}
+
+
 
 const TOKEN_KEY = "srm_token";
 const USER_KEY = "srm_user";
 
-export const authProvider: AuthProvider = {
+export const authProvider = {
   login: async ({ username, password, wecomCode }) => {
     // 支持企业微信 H5 免登入口
     if (wecomCode) {
@@ -29,7 +23,7 @@ export const authProvider: AuthProvider = {
       } catch {
         // 后端未启动时使用演示用户
       }
-      const mockWecomUser: UserIdentity = {
+      const mockWecomUser = {
         id: "2001",
         username: "wecom_buyer",
         name: "企微采购专员（H5）",
@@ -58,7 +52,7 @@ export const authProvider: AuthProvider = {
       // 后端未启动时走前端演示登录
     }
 
-    const demoUser: UserIdentity = {
+    const demoUser = {
       id: "1001",
       username: username || "admin",
       name: username && username !== "admin" ? username : "采购管理员",
@@ -91,7 +85,7 @@ export const authProvider: AuthProvider = {
     const raw = localStorage.getItem(USER_KEY);
     if (!raw) return null;
     try {
-      return JSON.parse(raw) as UserIdentity;
+      return JSON.parse(raw);
     } catch {
       return null;
     }

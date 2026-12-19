@@ -1,5 +1,5 @@
 import React from "react";
-import type { IResourceItem } from "@refinedev/core";
+
 import {
   SettingOutlined,
   FolderOutlined,
@@ -8,24 +8,13 @@ import {
   TeamOutlined,
 } from "@ant-design/icons";
 
-export interface StaticMenuItem {
-  /** 对应老 SRM sp_resources.id */
-  id: string;
-  /** 菜单显示名称 */
-  name: string;
-  /** 对应老 SRM sp_resources.reskey */
-  reskey: string;
-  /** 对应老 SRM sp_resources.resurl（后期逐页迁移对照用） */
-  legacyUrl?: string;
-  /** 子菜单 */
-  children?: StaticMenuItem[];
-}
+
 
 /**
  * 静态固化的「系统管理」菜单树（来源：SRM 测试库 haosen_srm.sp_resources）
  * 当前仅保留「用户管理」与「日志管理」，后续按需逐步扩展。
  */
-export const SYSTEM_MENU_TREE: StaticMenuItem = {
+export const SYSTEM_MENU_TREE = {
   id: "1",
   name: "系统管理",
   reskey: "System Set",
@@ -84,24 +73,22 @@ export const SYSTEM_MENU_TREE: StaticMenuItem = {
   ],
 };
 
-const MENU_ICONS: Record<string, React.ReactNode> = {
+const MENU_ICONS = {
   "1": React.createElement(SettingOutlined),
   "2": React.createElement(UserOutlined),
   "3": React.createElement(TeamOutlined),
   "151": React.createElement(FileSearchOutlined),
 };
 
-export interface FlattenedMenuMeta extends StaticMenuItem {
-  breadcrumb: string[];
-}
 
-const menuLookupMap = new Map<string, FlattenedMenuMeta>();
+
+const menuLookupMap = new Map();
 
 function flattenAndBuild(
-  node: StaticMenuItem,
-  parentResourceName: string | undefined,
-  breadcrumb: string[],
-  out: IResourceItem[]
+  node,
+  parentResourceName,
+  breadcrumb,
+  out
 ) {
   const resourceName = `sys_${node.id}`;
   const currentBreadcrumb = [...breadcrumb, node.name];
@@ -128,10 +115,10 @@ function flattenAndBuild(
   );
 }
 
-let cachedResources: IResourceItem[] | null = null;
+let cachedResources = null;
 
 /** 生成 Refine 左侧树形菜单 resources */
-export function getSystemMenuResources(): IResourceItem[] {
+export function getSystemMenuResources() {
   if (!cachedResources) {
     cachedResources = [];
     flattenAndBuild(SYSTEM_MENU_TREE, undefined, [], cachedResources);
@@ -140,7 +127,7 @@ export function getSystemMenuResources(): IResourceItem[] {
 }
 
 /** 按菜单 ID 查找菜单元信息（供占位页展示） */
-export function findSystemMenuById(id?: string): FlattenedMenuMeta | undefined {
+export function findSystemMenuById(id) {
   if (!cachedResources) {
     getSystemMenuResources();
   }

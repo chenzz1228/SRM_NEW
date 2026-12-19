@@ -1,32 +1,17 @@
 import React from "react";
 import { Card, Empty, Grid, List, Pagination, Spin, Table } from "antd";
-import type { TableProps } from "antd";
+
 
 const { useBreakpoint } = Grid;
 
-export interface ResponsiveListProps<T extends { id?: React.Key }> {
-  dataSource: T[];
-  loading?: boolean;
-  columns: TableProps<T>["columns"];
-  rowKey?: string;
-  rowSelection?: TableProps<T>["rowSelection"];
-  onRow?: TableProps<T>["onRow"];
-  pagination?: {
-    current: number;
-    pageSize: number;
-    total: number;
-    onChange: (page: number, pageSize: number) => void;
-  };
-  /** 手机端（<768px，企微 H5）每条记录的卡片渲染器 */
-  renderMobileCard: (record: T) => React.ReactNode;
-}
+
 
 /**
  * 通用自适应列表容器：
  * - PC 宽屏（>= 768px）：标准 Ant Design 5 Table（支持横向滚动）
  * - 企微 H5 窄屏（< 768px）：自动切换为移动端信息卡片流
  */
-export function ResponsiveList<T extends { id?: React.Key }>({
+export function ResponsiveList({
   dataSource,
   loading,
   columns,
@@ -35,13 +20,13 @@ export function ResponsiveList<T extends { id?: React.Key }>({
   onRow,
   pagination,
   renderMobileCard,
-}: ResponsiveListProps<T>) {
+}) {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
   if (!isMobile) {
     return (
-      <Table<T>
+      <Table
         rowKey={rowKey}
         dataSource={dataSource}
         columns={columns}

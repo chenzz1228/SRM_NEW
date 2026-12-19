@@ -1,26 +1,9 @@
-import type { DataProvider, BaseRecord } from "@refinedev/core";
 
-export interface RoleRecord extends BaseRecord {
-  id: number;
-  name: string;
-  rolekey: string;
-  type: number; // 0: 内部角色, 1: 供应商角色
-  isvalid: number; // 0: 启用, 1: 停用
-  supplierShow: number; // 0: 否, 1: 是
-  description?: string;
-  remark?: string;
-  /** 供应商类别（逗号分隔，dic: supplier_genre） */
-  supplierGenre?: string;
-  /** GMP部门（逗号分隔，dic: gmp_dept） */
-  orgCodeGmp?: string;
-  /** 非GMP部门（逗号分隔，dic: fgmp_dept） */
-  orgCode?: string;
-  /** 营销中心（逗号分隔，dic: marketing） */
-  marketing?: string;
-}
+
+
 
 // 后端未启动时的内置演示数据（后端启动后自动切真实 Java 21 API）
-let mockRoles: RoleRecord[] = [
+let mockRoles = [
   {
     id: 1,
     name: "管理员",
@@ -108,14 +91,14 @@ let mockRoleIdSeq = 3000;
 export let isUsingMockBackend = false;
 
 class ApiBusinessError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
+  status;
+  constructor(status, message) {
     super(message);
     this.status = status;
   }
 }
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+async function fetchJson(url, init) {
   const token = localStorage.getItem("srm_token");
   const res = await fetch(url, {
     ...init,
@@ -137,10 +120,10 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
     throw new ApiBusinessError(res.status, errMsg);
   }
   isUsingMockBackend = false;
-  return res.json() as Promise<T>;
+  return res.json();
 }
 
-export const dataProvider: DataProvider = {
+export const dataProvider = {
   getApiUrl: () => "/api",
 
   getList: async ({ resource, pagination, filters }) => {
@@ -152,7 +135,7 @@ export const dataProvider: DataProvider = {
       pageSize: String(pageSize),
     });
 
-    const filterMap: Record<string, string> = {};
+    const filterMap = {};
     filters?.forEach((f) => {
       if ("field" in f && f.value !== undefined && f.value !== null && f.value !== "") {
         filterMap[f.field] = String(f.value);
@@ -161,7 +144,7 @@ export const dataProvider: DataProvider = {
     });
 
     try {
-      const json = await fetchJson<{ data: any[]; total: number }>(
+      const json = await fetchJson(
         `/api/${resource}?${params.toString()}`
       );
       return { data: json.data, total: json.total };
@@ -181,7 +164,7 @@ export const dataProvider: DataProvider = {
           return matchName && matchKey && matchDesc;
         });
         return {
-          data: filtered.slice(start, start + pageSize) as any,
+          data: filtered.slice(start, start + pageSize),
           total: filtered.length,
         };
       }
@@ -192,21 +175,21 @@ export const dataProvider: DataProvider = {
 
   getOne: async ({ resource, id }) => {
     try {
-      const data = await fetchJson<any>(`/api/${resource}/${id}`);
+      const data = await fetchJson(`/api/${resource}/${id}`);
       return { data };
     } catch {
       isUsingMockBackend = true;
       if (resource === "roles") {
         const found = mockRoles.find((r) => String(r.id) === String(id));
-        return { data: (found || mockRoles[0]) as any };
+        return { data: (found || mockRoles[0]) };
       }
-      return { data: {} as any };
+      return { data: {} };
     }
   },
 
   create: async ({ resource, variables }) => {
     try {
-      const data = await fetchJson<any>(`/api/${resource}`, {
+      const data = await fetchJson(`/api/${resource}`, {
         method: "POST",
         body: JSON.stringify(variables),
       });
@@ -215,8 +198,8 @@ export const dataProvider: DataProvider = {
       if (err instanceof ApiBusinessError) throw err;
       isUsingMockBackend = true;
       if (resource === "roles") {
-        const v = variables as Partial<RoleRecord>;
-        const created: RoleRecord = {
+        const v = variables;
+        const created = {
           id: ++mockRoleIdSeq,
           name: v.name || "未命名角色",
           rolekey: v.rolekey || `role_${mockRoleIdSeq}`,
@@ -227,15 +210,15 @@ export const dataProvider: DataProvider = {
           remark: v.remark || "",
         };
         mockRoles = [created, ...mockRoles];
-        return { data: created as any };
+        return { data: created };
       }
-      return { data: variables as any };
+      return { data: variables };
     }
   },
 
   update: async ({ resource, id, variables }) => {
     try {
-      const data = await fetchJson<any>(`/api/${resource}/${id}`, {
+      const data = await fetchJson(`/api/${resource}/${id}`, {
         method: "PUT",
         body: JSON.stringify(variables),
       });
@@ -244,20 +227,20 @@ export const dataProvider: DataProvider = {
       if (err instanceof ApiBusinessError) throw err;
       isUsingMockBackend = true;
       if (resource === "roles") {
-        const v = variables as Partial<RoleRecord>;
+        const v = variables;
         mockRoles = mockRoles.map((item) =>
           String(item.id) === String(id) ? { ...item, ...v } : item
         );
         const updated = mockRoles.find((item) => String(item.id) === String(id));
-        return { data: updated as any };
+        return { data: updated };
       }
-      return { data: variables as any };
+      return { data: variables };
     }
   },
 
   deleteOne: async ({ resource, id }) => {
     try {
-      const data = await fetchJson<any>(`/api/${resource}/${id}`, {
+      const data = await fetchJson(`/api/${resource}/${id}`, {
         method: "DELETE",
       });
       return { data };
@@ -266,9 +249,9 @@ export const dataProvider: DataProvider = {
       isUsingMockBackend = true;
       if (resource === "roles") {
         mockRoles = mockRoles.filter((item) => String(item.id) !== String(id));
-        return { data: { id } as any };
+        return { data: { id } };
       }
-      return { data: { id } as any };
+      return { data: { id } };
     }
   },
 };

@@ -1,13 +1,9 @@
-export interface DictOption {
-  value: string;
-  label: string;
-  code?: string;
-}
+
 
 const SESSION_KEY = "srm_dict_store_v1";
 
 /** 后端未启动时的兜底字典（同步自 SRM 测试库 sp_dict） */
-const FALLBACK_DICTS: Record<string, DictOption[]> = {
+const FALLBACK_DICTS = {
   supplier_genre: [
     { value: "0", label: "GMP供应商" },
     { value: "1", label: "非GMP供应商" },
@@ -46,7 +42,7 @@ const FALLBACK_DICTS: Record<string, DictOption[]> = {
   ],
 };
 
-type Listener = () => void;
+
 
 /**
  * 全局前端数据字典仓库：
@@ -55,21 +51,21 @@ type Listener = () => void;
  * 3. 并发请求去重：同一时刻多组件请求同一字典复用同一个 Promise
  */
 class DictStore {
-  private memoryCache = new Map<string, DictOption[]>();
-  private inFlight = new Map<string, Promise<void>>();
-  private listeners = new Set<Listener>();
-  private mockFlag = false;
-  private version = 0;
+   memoryCache = new Map();
+   inFlight = new Map();
+   listeners = new Set();
+   mockFlag = false;
+   version = 0;
 
   constructor() {
     this.hydrateFromSession();
   }
 
-  private hydrateFromSession() {
+   hydrateFromSession() {
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as Record<string, DictOption[]>;
+      const parsed = JSON.parse(raw);
       Object.entries(parsed).forEach(([k, v]) => {
         if (Array.isArray(v)) {
           this.memoryCache.set(k, v);
@@ -80,9 +76,9 @@ class DictStore {
     }
   }
 
-  private persistToSession() {
+   persistToSession() {
     try {
-      const obj: Record<string, DictOption[]> = {};
+      const obj = {};
       this.memoryCache.forEach((v, k) => {
         obj[k] = v;
       });
@@ -92,34 +88,34 @@ class DictStore {
     }
   }
 
-  private notify() {
+   notify() {
     this.version += 1;
     this.listeners.forEach((fn) => fn());
   }
 
-  subscribe(listener: Listener): () => void {
+  subscribe(listener) {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  getVersion(): number {
+  getVersion() {
     return this.version;
   }
 
-  isUsingMock(): boolean {
+  isUsingMock() {
     return this.mockFlag;
   }
 
-  has(type: string): boolean {
+  has(type) {
     return this.memoryCache.has(type);
   }
 
-  get(type: string): DictOption[] {
+  get(type) {
     return this.memoryCache.get(type) ?? [];
   }
 
   /** 按需批量加载缺失字典（支持并发去重） */
-  async ensureLoaded(types: string[]): Promise<void> {
+  async ensureLoaded(types) {
     const unique = Array.from(
       new Set(types.map((t) => t.trim()).filter(Boolean))
     );
@@ -128,7 +124,7 @@ class DictStore {
     );
     const pendingPromises = unique
       .map((t) => this.inFlight.get(t))
-      .filter((p): p is Promise<void> => Boolean(p));
+      .filter((p) => Boolean(p));
 
     if (missing.length > 0) {
       const batchPromise = this.fetchBatch(missing).finally(() => {
@@ -143,7 +139,7 @@ class DictStore {
     }
   }
 
-  private async fetchBatch(types: string[]): Promise<void> {
+   async fetchBatch(types) {
     try {
       const token = localStorage.getItem("srm_token");
       const query = encodeURIComponent(types.join(","));
@@ -151,7 +147,7 @@ class DictStore {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as Record<string, DictOption[]>;
+      const json = (await res.json());
       types.forEach((t) => {
         const items = json[t];
         this.memoryCache.set(
@@ -172,7 +168,7 @@ class DictStore {
   }
 
   /** 清理前端缓存并尝试通知后端清理服务端缓存 */
-  async clearCache(type?: string): Promise<void> {
+  async clearCache(type) {
     if (type) {
       this.memoryCache.delete(type);
     } else {

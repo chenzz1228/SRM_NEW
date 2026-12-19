@@ -20,7 +20,7 @@ import {
   message,
   theme,
 } from "antd";
-import type { MenuProps } from "antd";
+
 import {
   AppstoreOutlined,
   BellOutlined,
@@ -40,19 +40,15 @@ import {
   TeamOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import type { UserIdentity } from "../providers/authProvider";
-import { SYSTEM_MENU_TREE, type StaticMenuItem } from "../config/systemMenus";
+
+import { SYSTEM_MENU_TREE } from "../config/systemMenus";
 import { dictStore } from "../stores/dictStore";
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
-interface AppLayoutProps {
-  darkMode: boolean;
-  onToggleDarkMode: () => void;
-  children: React.ReactNode;
-}
+
 
 const NOTIFICATIONS = [
   {
@@ -72,8 +68,8 @@ const NOTIFICATIONS = [
   },
 ];
 
-function buildAntdMenuItems(node: StaticMenuItem): NonNullable<MenuProps["items"]>[number] {
-  const iconMap: Record<string, React.ReactNode> = {
+function buildAntdMenuItems(node) {
+  const iconMap = {
     "1": <SettingOutlined />,
     "2": <UserOutlined />,
     "3": <TeamOutlined />,
@@ -96,7 +92,7 @@ function buildAntdMenuItems(node: StaticMenuItem): NonNullable<MenuProps["items"
   };
 }
 
-export const AppLayout: React.FC<AppLayoutProps> = ({
+export const AppLayout = ({
   darkMode,
   onToggleDarkMode,
   children,
@@ -109,12 +105,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [openKeys, setOpenKeys] = useState<string[]>(["dir_1", "dir_151"]);
+  const [openKeys, setOpenKeys] = useState(["dir_1", "dir_151"]);
 
-  const { data: user } = useGetIdentity<UserIdentity>();
+  const { data: user } = useGetIdentity();
   const { mutate: logout } = useLogout();
 
-  const menuItems: MenuProps["items"] = useMemo(
+  const menuItems = useMemo(
     () => [
       {
         key: "/",
@@ -138,7 +134,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
   const selectedKey = location.pathname === "/" ? "/" : location.pathname;
 
-  const handleMenuClick: MenuProps["onClick"] = ({ key }) => {
+  const handleMenuClick = ({ key }) => {
     if (key.startsWith("/")) {
       navigate(key);
       if (isMobile) {
@@ -147,7 +143,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
     }
   };
 
-  const renderBrand = (isCollapsed: boolean) => (
+  const renderBrand = (isCollapsed) => (
     <div
       onClick={() => navigate("/")}
       style={{

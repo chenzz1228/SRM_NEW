@@ -7,24 +7,18 @@ import {
   Input,
   Space,
 } from "antd";
-import type { RoleRecord } from "../../../providers/dataProvider";
+
 
 const { useBreakpoint } = Grid;
 
-interface RoleFormDrawerProps {
-  open: boolean;
-  editingRecord: RoleRecord | null;
-  submitting?: boolean;
-  onClose: () => void;
-  onSubmit: (values: Partial<RoleRecord>) => void;
-}
+
 
 /**
  * 迁移自老系统 view/system/role/add.ftl 与 edit.ftl：
  * - 新增：角色名称、角色编码、角色描述、备注
  * - 编辑：角色名称与角色编码锁定只读，可修改角色描述与备注
  */
-export const RoleFormDrawer: React.FC<RoleFormDrawerProps> = ({
+export const RoleFormDrawer = ({
   open,
   editingRecord,
   submitting,

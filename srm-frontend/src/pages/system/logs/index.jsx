@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import dayjs, { type Dayjs } from "dayjs";
+import dayjs from "dayjs";
 import {
   Button,
   Breadcrumb,
@@ -21,7 +21,7 @@ import {
   Typography,
   message,
 } from "antd";
-import type { ColumnsType } from "antd/es/table";
+
 import {
   CheckCircleOutlined,
   CopyOutlined,
@@ -37,17 +37,15 @@ const { RangePicker } = DatePicker;
 const { Text, Title } = Typography;
 const { useBreakpoint } = Grid;
 
-export type LogKind = "login" | "operation" | "sap" | "oa" | "image";
 
-type LogRow = Record<string, unknown> & { id: number };
-type DateRange = [Dayjs, Dayjs] | null;
-type FilterValues = Record<string, unknown> & { dateRange?: DateRange };
 
-interface LogPageProps {
-  kind: LogKind;
-}
 
-const MOCK_ROWS: Record<LogKind, LogRow[]> = {
+
+
+
+
+
+const MOCK_ROWS = {
   login: [
     {
       id: 67980,
@@ -110,13 +108,13 @@ const MOCK_ROWS: Record<LogKind, LogRow[]> = {
   ],
 };
 
-const USER_TYPE: Record<string, string> = {
+const USER_TYPE = {
   "0": "系统用户",
   "1": "供应商",
   "2": "物流公司",
 };
 
-const BUSINESS_TYPE: Record<string, string> = {
+const BUSINESS_TYPE = {
   "1": "其他",
   "2": "新增",
   "3": "修改",
@@ -125,20 +123,20 @@ const BUSINESS_TYPE: Record<string, string> = {
   "6": "导出",
 };
 
-const OPERATOR_TYPE: Record<string, string> = {
+const OPERATOR_TYPE = {
   "0": "其他",
   "1": "后台操作",
   "2": "移动操作",
 };
 
-const IMAGE_STATUS: Record<string, { label: string; color: string }> = {
+const IMAGE_STATUS = {
   "0": { label: "失败", color: "error" },
   "1": { label: "成功", color: "success" },
   "2": { label: "重试成功", color: "processing" },
   "3": { label: "重试失败", color: "error" },
 };
 
-const titles: Record<LogKind, { title: string; endpoint: string }> = {
+const titles = {
   login: { title: "登录日志", endpoint: "login" },
   operation: { title: "操作日志", endpoint: "operation" },
   sap: { title: "SAP 接口日志", endpoint: "sap" },
@@ -146,23 +144,23 @@ const titles: Record<LogKind, { title: string; endpoint: string }> = {
   image: { title: "影像接口日志", endpoint: "image" },
 };
 
-function asText(value: unknown): string {
+function asText(value) {
   if (value === null || value === undefined || value === "") return "-";
   return String(value);
 }
 
-function formatTime(value: unknown): string {
+function formatTime(value) {
   if (!value) return "-";
-  const parsed = dayjs(value as string);
+  const parsed = dayjs(value);
   return parsed.isValid() ? parsed.format("YYYY-MM-DD HH:mm:ss") : asText(value);
 }
 
-function codeText(value: unknown) {
+function codeText(value) {
   const text = asText(value);
   return text === "-" ? <Text type="secondary">-</Text> : <Text ellipsis={{ tooltip: text }}>{text}</Text>;
 }
 
-function statusTag(value: unknown, image = false) {
+function statusTag(value, image = false) {
   const numeric = String(value ?? "");
   if (image) {
     const config = IMAGE_STATUS[numeric] || { label: "未知", color: "default" };
@@ -175,18 +173,18 @@ function statusTag(value: unknown, image = false) {
   );
 }
 
-function mockPage(kind: LogKind, page: number, pageSize: number) {
+function mockPage(kind, page, pageSize) {
   const rows = MOCK_ROWS[kind];
   const start = (page - 1) * pageSize;
   return { data: rows.slice(start, start + pageSize), total: rows.length };
 }
 
-function defaultDateRange(kind: LogKind): [Dayjs, Dayjs] {
+function defaultDateRange(kind) {
   const days = kind === "image" ? 3 : 7;
   return [dayjs().subtract(days, "day"), dayjs()];
 }
 
-function defaultDateQuery(kind: LogKind): Record<string, string> {
+function defaultDateQuery(kind) {
   const [start, end] = defaultDateRange(kind);
   return {
     startTime: start.format("YYYY-MM-DD"),
@@ -194,7 +192,7 @@ function defaultDateQuery(kind: LogKind): Record<string, string> {
   };
 }
 
-function formatPayload(value: unknown): string {
+function formatPayload(value) {
   const text = asText(value);
   if (text === "-") return text;
   try {
@@ -204,18 +202,18 @@ function formatPayload(value: unknown): string {
   }
 }
 
-export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
+export const LogPage = ({ kind }) => {
   const config = titles[kind];
   const screens = useBreakpoint();
-  const [form] = Form.useForm<FilterValues>();
-  const [rows, setRows] = useState<LogRow[]>([]);
+  const [form] = Form.useForm();
+  const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [query, setQuery] = useState<Record<string, string>>(() => defaultDateQuery(kind));
+  const [query, setQuery] = useState(() => defaultDateQuery(kind));
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [detail, setDetail] = useState<LogRow | null>(null);
+  const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [usingMock, setUsingMock] = useState(false);
 
@@ -249,7 +247,7 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const json = (await response.json()) as { data: LogRow[]; total: number };
+        const json = (await response.json());
         if (cancelled) return;
         setRows(json.data || []);
         setTotal(json.total || 0);
@@ -270,8 +268,8 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
     };
   }, [config.endpoint, kind, page, pageSize, queryString, refreshKey]);
 
-  const search = (values: FilterValues) => {
-    const next: Record<string, string> = {};
+  const search = (values) => {
+    const next = {};
     Object.entries(values).forEach(([key, value]) => {
       if (key === "dateRange" || value === undefined || value === null || value === "") return;
       next[key] = String(value);
@@ -294,7 +292,7 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
     setQuery(defaultDateQuery(kind));
   };
 
-  const openDetail = async (row: LogRow) => {
+  const openDetail = async (row) => {
     setDetail(row);
     setDetailLoading(true);
     try {
@@ -303,7 +301,7 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const fullRow = (await response.json()) as LogRow;
+      const fullRow = (await response.json());
       setDetail((current) => current?.id === row.id ? { ...current, ...fullRow } : current);
     } catch {
       setDetail(row);
@@ -312,19 +310,19 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
     }
   };
 
-  const columns = useMemo<ColumnsType<LogRow>>(() => {
+  const columns = useMemo(() => {
     const action = {
       title: "操作",
       key: "action",
-      fixed: "right" as const,
+      fixed: "right",
       width: 92,
-      render: (_: unknown, row: LogRow) => (
+      render: (_, row) => (
         <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openDetail(row)}>
           查看
         </Button>
       ),
     };
-    const time = (value: unknown) => <Text type="secondary">{formatTime(value)}</Text>;
+    const time = (value) => <Text type="secondary">{formatTime(value)}</Text>;
     if (kind === "login") {
       return [
         { title: "登录账户", dataIndex: "loginAccount", width: 130 },
@@ -398,11 +396,11 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
     return <><Form.Item name="infCode" style={{ margin: 0 }}><Input placeholder="接口编码" /></Form.Item><Form.Item name="infName" style={{ margin: 0 }}><Input placeholder="接口名称" /></Form.Item><Form.Item name="requestParams" style={{ margin: 0 }}><Input placeholder="请求参数关键字" /></Form.Item><Form.Item name={kind === "sap" ? "callResult" : "infResult"} style={{ margin: 0 }}><Select allowClear placeholder="调用结果" options={[{ value: 0, label: "失败" }, { value: 1, label: "成功" }]} /></Form.Item>{range}</>;
   };
 
-  const renderMobileCard = (row: LogRow) => {
+  const renderMobileCard = (row) => {
     let primary = "日志记录";
     let secondary = "";
     let time = "";
-    let status: React.ReactNode = null;
+    let status = null;
     if (kind === "login") {
       primary = asText(row.loginAccount);
       secondary = `${asText(row.loginUserName)} · ${asText(row.loginIp)}`;
@@ -482,7 +480,7 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
         style={{ borderRadius: 12, boxShadow: "0 4px 18px rgba(15, 23, 42, 0.04)" }}
       >
         <Spin spinning={loading}>
-          {rows.length === 0 && !loading ? <Empty description="暂无日志记录" style={{ padding: "48px 0" }} /> : <ResponsiveList<LogRow>
+          {rows.length === 0 && !loading ? <Empty description="暂无日志记录" style={{ padding: "48px 0" }} /> : <ResponsiveList
             dataSource={rows}
             columns={columns}
             renderMobileCard={renderMobileCard}
@@ -508,15 +506,15 @@ export const LogPage: React.FC<LogPageProps> = ({ kind }) => {
   );
 };
 
-const LogDetail: React.FC<{ kind: LogKind; row: LogRow }> = ({ kind, row }) => {
-  const fields: Record<LogKind, Array<[string, string]>> = {
+const LogDetail = ({ kind, row }) => {
+  const fields = {
     login: [["登录账户", "loginAccount"], ["用户名", "loginUserName"], ["登录时间", "loginTime"], ["登录 IP", "loginIp"], ["登录设备", "deviceName"], ["用户代理", "userAgent"], ["用户类型", "userType"], ["登录状态", "loginType"]],
     operation: [["模块名称", "title"], ["描述", "disk"], ["操作类型", "businessType"], ["操作方法", "method"], ["操作类别", "operatorType"], ["操作人", "operName"], ["请求路径", "operUrl"], ["操作 IP", "operIp"], ["状态", "status"], ["操作时间", "operTime"]],
     sap: [["接口编码", "interfaceCode"], ["接口名称", "interfaceName"], ["调用结果", "callResult"], ["调用人", "operateUser"], ["调用时间", "operateTime"]],
     oa: [["接口编码", "infCode"], ["接口名称", "infName"], ["调用结果", "infResult"], ["调用人", "infCallUser"], ["调用时间", "infCallTime"]],
     image: [["接口类型", "code"], ["接口名称", "name"], ["状态", "result"], ["创建人", "createUser"], ["请求时间", "createTime"]],
   };
-  const formatField = (key: string, value: unknown) => {
+  const formatField = (key, value) => {
     if (key.toLowerCase().includes("time")) return formatTime(value);
     if (["callResult", "infResult"].includes(key)) return Number(value) === 1 ? "成功" : "失败";
     if (key === "result") return IMAGE_STATUS[String(value)]?.label || asText(value);
@@ -528,7 +526,7 @@ const LogDetail: React.FC<{ kind: LogKind; row: LogRow }> = ({ kind, row }) => {
     return asText(value);
   };
   const payloadKeys = kind === "sap" ? ["requestParams", "responseResult"] : kind === "oa" ? ["infRequestParams", "infResponse"] : kind === "image" ? ["requestText", "responseText"] : kind === "operation" ? ["operParam", "jsonResult", "errorMsg"] : [];
-  const copyPayload = async (key: string) => {
+  const copyPayload = async (key) => {
     const value = formatPayload(row[key]);
     try {
       if (!navigator.clipboard) throw new Error("clipboard unavailable");

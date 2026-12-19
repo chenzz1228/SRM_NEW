@@ -20,7 +20,7 @@ import {
   Typography,
   message,
 } from "antd";
-import type { ColumnsType } from "antd/es/table";
+
 import {
   DeleteOutlined,
   EditOutlined,
@@ -33,7 +33,6 @@ import {
 import { ResponsiveList } from "../../../components/ResponsiveList";
 import {
   isUsingMockBackend,
-  type RoleRecord,
 } from "../../../providers/dataProvider";
 import { RoleFormDrawer } from "./form";
 import { RolePermissionDrawer } from "./permissionDrawer";
@@ -50,7 +49,7 @@ const BUILTIN_ROLE_KEYS = new Set([
   "bid_expert",
 ]);
 
-export const RoleListPage: React.FC = () => {
+export const RoleListPage = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -63,19 +62,16 @@ export const RoleListPage: React.FC = () => {
   const [query, setQuery] = useState({ name: "", rolekey: "", description: "" });
 
   // 表格单选选中行（复刻老 EasyUI DataGrid 单选联动顶部工具栏）
-  const [selectedRow, setSelectedRow] = useState<RoleRecord | null>(null);
+  const [selectedRow, setSelectedRow] = useState(null);
 
   const [formOpen, setFormOpen] = useState(false);
-  const [editingRecord, setEditingRecord] = useState<RoleRecord | null>(null);
-  const [permState, setPermState] = useState<{
-    role: RoleRecord | null;
-    menuType: 1 | 2;
-  }>({ role: null, menuType: 1 });
-  const [supplierPermRole, setSupplierPermRole] = useState<RoleRecord | null>(
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [permState, setPermState] = useState({ role: null, menuType: 1 });
+  const [supplierPermRole, setSupplierPermRole] = useState(
     null
   );
 
-  const { data, isLoading, refetch } = useList<RoleRecord>({
+  const { data, isLoading, refetch } = useList({
     resource: "roles",
     pagination: { current: page, pageSize },
     filters: [
@@ -114,7 +110,7 @@ export const RoleListPage: React.FC = () => {
     setQuery({ name: "", rolekey: "", description: "" });
   };
 
-  const requireSelected = (row?: RoleRecord | null): RoleRecord | null => {
+  const requireSelected = (row) => {
     const target = row ?? selectedRow;
     if (!target) {
       message.warning("请先选中一条角色记录");
@@ -128,14 +124,14 @@ export const RoleListPage: React.FC = () => {
     setFormOpen(true);
   };
 
-  const handleOpenEdit = (row?: RoleRecord) => {
+  const handleOpenEdit = (row) => {
     const target = requireSelected(row);
     if (!target) return;
     setEditingRecord(target);
     setFormOpen(true);
   };
 
-  const handleDelete = (row?: RoleRecord) => {
+  const handleDelete = (row) => {
     const target = requireSelected(row);
     if (!target) return;
 
@@ -159,7 +155,7 @@ export const RoleListPage: React.FC = () => {
               if (selectedRow?.id === target.id) setSelectedRow(null);
               refetch();
             },
-            onError: (err: any) => {
+            onError: (err) => {
               message.error(
                 err?.message ||
                   "删除失败（如直连测试库，请确认当前账号具备写权限）"
@@ -171,7 +167,7 @@ export const RoleListPage: React.FC = () => {
     });
   };
 
-  const handleSubmitForm = (values: Partial<RoleRecord>) => {
+  const handleSubmitForm = (values) => {
     if (editingRecord) {
       updateRole(
         { resource: "roles", id: editingRecord.id, values },
@@ -181,7 +177,7 @@ export const RoleListPage: React.FC = () => {
             setFormOpen(false);
             refetch();
           },
-          onError: (err: any) => {
+          onError: (err) => {
             message.error(
               err?.message ||
                 "提交失败（如直连测试库，请确认当前账号具备写权限）"
@@ -198,7 +194,7 @@ export const RoleListPage: React.FC = () => {
             setFormOpen(false);
             refetch();
           },
-          onError: (err: any) => {
+          onError: (err) => {
             message.error(
               err?.message ||
                 "提交失败（如直连测试库，请确认当前账号具备写权限）"
@@ -209,12 +205,7 @@ export const RoleListPage: React.FC = () => {
     }
   };
 
-  const handleSavedSupplierPerm = (values: {
-    supplierGenre: string;
-    orgCodeGmp: string;
-    orgCode: string;
-    marketing: string;
-  }) => {
+  const handleSavedSupplierPerm = (values) => {
     if (supplierPermRole && selectedRow?.id === supplierPermRole.id) {
       setSelectedRow({ ...selectedRow, ...values });
     }
@@ -222,7 +213,7 @@ export const RoleListPage: React.FC = () => {
     refetch();
   };
 
-  const columns: ColumnsType<RoleRecord> = [
+  const columns = [
     {
       title: "角色名称",
       dataIndex: "name",
@@ -456,7 +447,7 @@ export const RoleListPage: React.FC = () => {
           </Button>
         </Space>
 
-        <ResponsiveList<RoleRecord>
+        <ResponsiveList
           dataSource={data?.data ?? []}
           loading={isLoading}
           columns={columns}
@@ -468,7 +459,7 @@ export const RoleListPage: React.FC = () => {
           onRow={(record) => ({
             style: { cursor: "pointer" },
             onClick: (e) => {
-              const target = e.target as HTMLElement;
+              const target = e.target;
               if (target.closest("button, a, .ant-radio-wrapper")) {
                 return;
               }
