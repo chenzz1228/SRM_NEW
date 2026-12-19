@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useGetIdentity, useLogout } from "@refinedev/core";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -8,7 +8,6 @@ import {
   Drawer,
   Dropdown,
   Grid,
-  Input,
   Layout,
   Menu,
   Popover,
@@ -22,20 +21,16 @@ import {
 } from "antd";
 
 import {
-  AppstoreOutlined,
   ApartmentOutlined,
   BellOutlined,
   BookOutlined,
-  DashboardOutlined,
   DesktopOutlined,
   FileSearchOutlined,
-  FileTextOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MobileOutlined,
   MoonOutlined,
-  SearchOutlined,
   SettingOutlined,
   SunOutlined,
   SyncOutlined,
@@ -45,6 +40,7 @@ import {
 
 import { SYSTEM_MENU_TREE } from "../config/systemMenus";
 import { dictStore } from "../stores/dictStore";
+import { TabBar } from "./TabBar";
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
@@ -99,7 +95,6 @@ function buildAntdMenuItems(node) {
 export const AppLayout = ({
   darkMode,
   onToggleDarkMode,
-  children,
 }) => {
   const { token } = theme.useToken();
   const screens = useBreakpoint();
@@ -110,29 +105,18 @@ export const AppLayout = ({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [openKeys, setOpenKeys] = useState(["dir_1", "dir_151"]);
+  const tabBarRef = useRef(null);
 
   const { data: user } = useGetIdentity();
   const { mutate: logout } = useLogout();
 
+  const handleLogout = () => {
+    tabBarRef.current?.clearTabs();
+    logout();
+  };
+
   const menuItems = useMemo(
-    () => [
-      {
-        key: "/",
-        icon: <DashboardOutlined />,
-        label: "协同工作台",
-      },
-      {
-        key: "/orders",
-        icon: <FileTextOutlined />,
-        label: "采购订单 (Demo)",
-      },
-      {
-        key: "/legacy",
-        icon: <AppstoreOutlined />,
-        label: "旧系统共存演示",
-      },
-      buildAntdMenuItems(SYSTEM_MENU_TREE),
-    ],
+    () => [buildAntdMenuItems(SYSTEM_MENU_TREE)],
     []
   );
 
@@ -302,16 +286,6 @@ export const AppLayout = ({
               style={{ fontSize: 16 }}
             />
 
-            {!isMobile && (
-              <Input
-                prefix={<SearchOutlined style={{ color: token.colorTextQuaternary }} />}
-                placeholder="快捷搜索菜单、订单号、供应商..."
-                variant="filled"
-                style={{ width: 280, borderRadius: 999 }}
-                allowClear
-              />
-            )}
-
             <Tag
               bordered={false}
               color={isMobile ? "green" : "blue"}
@@ -400,7 +374,7 @@ export const AppLayout = ({
                     icon: <LogoutOutlined />,
                     label: "退出登录",
                     danger: true,
-                    onClick: () => logout(),
+                    onClick: handleLogout,
                   },
                 ],
               }}
@@ -438,12 +412,12 @@ export const AppLayout = ({
         <Content
           className="srm-content"
           style={{
-            padding: 20,
+            padding: 0,
             minHeight: "calc(100vh - 60px)",
             background: darkMode ? "#0d1117" : "#f1f5f9",
           }}
         >
-          <div style={{ maxWidth: 1480, margin: "0 auto" }}>{children}</div>
+          <TabBar ref={tabBarRef} darkMode={darkMode} />
         </Content>
       </Layout>
     </Layout>
