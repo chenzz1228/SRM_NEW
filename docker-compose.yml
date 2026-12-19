@@ -1,0 +1,20 @@
+# 后期基础设施扩展编排（原型 Demo 阶段无需启动，待接入真实认证/数据库时按需启用）
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: srm-keycloak
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: srm-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: haosen_srm_next
+    ports:
+      - "3307:3306"

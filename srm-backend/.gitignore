@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+*.log
+.DS_Store
+application-local.yml
+application-local.yaml
