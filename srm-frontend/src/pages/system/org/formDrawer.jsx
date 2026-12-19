@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Button, Drawer, Form, Grid, Input, InputNumber, Select, Space, TreeSelect } from "antd";
 
 const CITY_OPTIONS = [
@@ -13,7 +13,7 @@ function buildTreeOptions(nodes, disabledIds = new Set()) {
     value: node.orgId,
     key: node.orgId,
     disabled: disabledIds.has(node.orgId),
-    children: buildTreeOptions(node.children || [], disabledIds),
+    children: node.children?.length ? buildTreeOptions(node.children, disabledIds) : undefined,
   }));
 }
 
@@ -27,8 +27,13 @@ function collectDescendantIds(node, result = new Set()) {
 export const OrgFormDrawer = ({ open, record, parentId, treeData, loading, onClose, onSubmit }) => {
   const [form] = Form.useForm();
   const screens = Grid.useBreakpoint();
-  const disabledIds = collectDescendantIds(record);
-  const parentOptions = buildTreeOptions(treeData, disabledIds);
+
+  // 仅在抽屉打开时才构建 3500+ 节点的 TreeSelect 选项，避免主表操作时反复全量递归
+  const parentOptions = useMemo(() => {
+    if (!open) return [];
+    const disabledIds = collectDescendantIds(record);
+    return buildTreeOptions(treeData, disabledIds);
+  }, [open, record, treeData]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +70,15 @@ export const OrgFormDrawer = ({ open, record, parentId, treeData, loading, onClo
         </Form.Item>
         <Form.Item name="shortName" label="组织简称"><Input placeholder="请输入组织简称" maxLength={100} /></Form.Item>
         <Form.Item name="orgParentId" label="上级组织">
-          <TreeSelect allowClear treeDefaultExpandAll treeData={parentOptions} placeholder="请选择上级组织" style={{ width: "100%" }} />
+          <TreeSelect
+            allowClear
+            showSearch
+            treeNodeFilterProp="title"
+            virtual
+            treeData={parentOptions}
+            placeholder="请选择或输入名称/编码搜索上级组织"
+            style={{ width: "100%" }}
+          />
         </Form.Item>
         <Space wrap style={{ width: "100%" }}>
           <Form.Item name="orgLevel" label="组织等级" style={{ minWidth: 180 }}>

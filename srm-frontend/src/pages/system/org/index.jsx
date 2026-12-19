@@ -66,7 +66,9 @@ export const OrganizationPage = () => {
       setTreeData(result.data || []);
       setUsingMock(Boolean(result.mock));
       setSelectedRow(null);
-      setExpandedKeys((result.data || []).map((node) => node.orgId));
+      // 3500+ 节点默认收起根节点；仅在用户输入搜索条件时自动展开全部命中路径
+      const hasFilter = Boolean(query.keyword || query.orgCity || query.state);
+      setExpandedKeys(hasFilter ? collectOrgIds(result.data || []) : []);
     } catch (error) {
       message.error(error?.message || "组织机构加载失败");
     } finally {
@@ -230,6 +232,8 @@ export const OrganizationPage = () => {
           mobileDataSource={flatRows}
           columns={columns}
           loading={loading}
+          virtual
+          scroll={{ x: 1340, y: 580 }}
           onRow={(record) => ({
             style: { cursor: "pointer" },
             onClick: (event) => {

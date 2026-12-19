@@ -20,6 +20,8 @@ export function ResponsiveList({
   onRow,
   pagination,
   expandable,
+  virtual = false,
+  scroll,
   mobileDataSource,
   renderMobileCard,
 }) {
@@ -36,7 +38,8 @@ export function ResponsiveList({
         onRow={onRow}
         expandable={expandable}
         loading={loading}
-        scroll={{ x: "max-content" }}
+        virtual={virtual}
+        scroll={scroll || { x: "max-content" }}
         size="middle"
         pagination={
           pagination
@@ -63,6 +66,11 @@ export function ResponsiveList({
       ) : (
         <List
           dataSource={mobileDataSource || dataSource}
+          pagination={
+            !pagination && (mobileDataSource || dataSource).length > 30
+              ? { pageSize: 20, simple: true, align: "center" }
+              : false
+          }
           renderItem={(item) => (
             <div style={{ marginBottom: 12 }}>{renderMobileCard(item)}</div>
           )}
