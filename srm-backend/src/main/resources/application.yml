@@ -4,10 +4,16 @@ server:
 spring:
   application:
     name: haosen-srm-next
+  profiles:
+    # 默认激活 test 环境；生产启动通过 --spring.profiles.active=prd 或环境变量 SPRING_PROFILES_ACTIVE=prd 切换
+    active: ${SPRING_PROFILES_ACTIVE:test}
   # 开启 Java 21 虚拟线程
   threads:
     virtual:
       enabled: true
+  # 允许通过本地 application-local.yml 覆盖敏感配置（该文件已在 .gitignore 中忽略，不会上传 GitHub）
+  config:
+    import: optional:classpath:application-local.yml
 
 springdoc:
   api-docs:
@@ -15,10 +21,13 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
-# 后期接入 Keycloak 时启用以下配置：
-# spring:
-#   security:
-#     oauth2:
-#       resourceserver:
-#         jwt:
-#           issuer-uri: http://localhost:8180/realms/haosen-srm
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      # 沿用老 SRM 逻辑删除规范（0 未删除，1 已删除）
+      logic-delete-field: deleteFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0

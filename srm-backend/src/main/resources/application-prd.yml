@@ -1,0 +1,31 @@
+# ==========================================================
+# 生产环境配置（prd）
+# 说明：生产凭据严禁明文写入仓库，统一通过部署环境注入环境变量：
+#   SPRING_PROFILES_ACTIVE=prd
+#   SRM_DB_URL / SRM_DB_USERNAME / SRM_DB_PASSWORD
+# ==========================================================
+spring:
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: ${SRM_DB_URL:jdbc:mariadb://10.10.32.20:3306/haose_srm1?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${SRM_DB_USERNAME}
+    password: ${SRM_DB_PASSWORD}
+    hikari:
+      pool-name: SrmPrdHikariPool
+      minimum-idle: 5
+      maximum-pool-size: 30
+      connection-timeout: 15000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+
+# 生产环境默认关闭 Swagger 接口文档
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.haosen.srm: INFO

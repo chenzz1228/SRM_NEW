@@ -1,0 +1,24 @@
+# ==========================================================
+# 测试环境配置（test）
+# 说明：
+#   1. 默认填入测试库只读账号（anti_reader），避免将高权限读写密码提交到 GitHub。
+#   2. 如需读写权限，请在同目录新建 application-local.yml（已在 .gitignore 忽略）
+#      或通过环境变量 SRM_DB_USERNAME / SRM_DB_PASSWORD 覆盖。
+# ==========================================================
+spring:
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: ${SRM_DB_URL:jdbc:mariadb://192.168.23.164:3306/haosen_srm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${SRM_DB_USERNAME:anti_reader}
+    password: ${SRM_DB_PASSWORD:anti_reader}
+    hikari:
+      pool-name: SrmTestHikariPool
+      minimum-idle: 2
+      maximum-pool-size: 10
+      connection-timeout: 10000
+      # 允许在未连接公司内网时也能正常启动原型 Demo；连上内网后首次查询自动建连
+      initialization-fail-timeout: -1
+
+logging:
+  level:
+    com.haosen.srm: DEBUG
