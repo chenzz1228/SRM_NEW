@@ -8,19 +8,85 @@ body,
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: #f5f7fa;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
-    "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* 企微 H5 窄屏适配微调 */
-@media (max-width: 767px) {
-  .ant-layout-content {
-    padding: 12px !important;
-  }
+/* 自定义细腻滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
 
-  .ant-page-header {
-    padding: 8px 0 !important;
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* 商业级深色侧边栏风格（借鉴 Ant Design Pro / Vben 5） */
+.srm-sider {
+  background: linear-gradient(180deg, #0b1221 0%, #111c33 100%) !important;
+  box-shadow: 2px 0 12px rgba(15, 23, 42, 0.14);
+}
+
+.srm-sider .ant-menu-dark,
+.srm-sider .ant-menu-dark .ant-menu-sub {
+  background: transparent !important;
+}
+
+.srm-sider .ant-menu-dark .ant-menu-item {
+  margin: 4px 10px !important;
+  width: calc(100% - 20px) !important;
+  border-radius: 8px !important;
+  color: rgba(226, 232, 240, 0.78);
+  transition: all 0.2s ease;
+}
+
+.srm-sider .ant-menu-dark .ant-menu-submenu-title {
+  margin: 4px 10px !important;
+  width: calc(100% - 20px) !important;
+  border-radius: 8px !important;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.srm-sider .ant-menu-dark .ant-menu-item:hover,
+.srm-sider .ant-menu-dark .ant-menu-submenu-title:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.srm-sider .ant-menu-dark .ant-menu-item-selected {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+/* 商业卡片悬浮微动效 */
+.srm-kpi-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 12px !important;
+}
+
+.srm-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* 商业表头美化 */
+.ant-table-wrapper .ant-table-thead > tr > th {
+  font-weight: 600 !important;
+  font-size: 13px;
+}
+
+/* 企微 H5 移动端适配 */
+@media (max-width: 767px) {
+  .srm-content {
+    padding: 12px !important;
   }
 
   .ant-card-body {

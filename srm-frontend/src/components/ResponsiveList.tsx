@@ -9,6 +9,8 @@ export interface ResponsiveListProps<T extends { id?: React.Key }> {
   loading?: boolean;
   columns: TableProps<T>["columns"];
   rowKey?: string;
+  rowSelection?: TableProps<T>["rowSelection"];
+  onRow?: TableProps<T>["onRow"];
   pagination?: {
     current: number;
     pageSize: number;
@@ -29,6 +31,8 @@ export function ResponsiveList<T extends { id?: React.Key }>({
   loading,
   columns,
   rowKey = "id",
+  rowSelection,
+  onRow,
   pagination,
   renderMobileCard,
 }: ResponsiveListProps<T>) {
@@ -41,6 +45,8 @@ export function ResponsiveList<T extends { id?: React.Key }>({
         rowKey={rowKey}
         dataSource={dataSource}
         columns={columns}
+        rowSelection={rowSelection}
+        onRow={onRow}
         loading={loading}
         scroll={{ x: "max-content" }}
         size="middle"

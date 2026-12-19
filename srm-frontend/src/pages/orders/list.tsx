@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   useCreate,
   useDelete,
@@ -15,6 +15,7 @@ import {
   Row,
   Select,
   Space,
+  Statistic,
   Tag,
   Typography,
   message,
@@ -66,6 +67,16 @@ export const OrderListPage: React.FC = () => {
   const { mutate: createOrder, isLoading: creating } = useCreate();
   const { mutate: updateOrder, isLoading: updating } = useUpdate();
   const { mutate: deleteOrder } = useDelete();
+
+  const summary = useMemo(() => {
+    const rows = data?.data ?? [];
+    const totalAmount = rows.reduce(
+      (sum, item) => sum + Number(item.taxAmount || 0),
+      0
+    );
+    const pendingCount = rows.filter((r) => r.status === "PENDING").length;
+    return { totalAmount, pendingCount };
+  }, [data?.data]);
 
   const handleOpenCreate = () => {
     setEditingRecord(null);
@@ -120,8 +131,12 @@ export const OrderListPage: React.FC = () => {
       title: "订单编号",
       dataIndex: "orderNo",
       fixed: "left",
-      width: 150,
-      render: (val) => <Text strong>{val}</Text>,
+      width: 155,
+      render: (val) => (
+        <Text strong style={{ color: "#2563eb" }}>
+          {val}
+        </Text>
+      ),
     },
     {
       title: "状态",
@@ -129,7 +144,11 @@ export const OrderListPage: React.FC = () => {
       width: 100,
       render: (val: PurchaseOrder["status"]) => {
         const cfg = STATUS_MAP[val] || { label: val, color: "default" };
-        return <Tag color={cfg.color}>{cfg.label}</Tag>;
+        return (
+          <Tag bordered={false} color={cfg.color}>
+            {cfg.label}
+          </Tag>
+        );
       },
     },
     {
@@ -138,7 +157,7 @@ export const OrderListPage: React.FC = () => {
       width: 240,
       render: (val, r) => (
         <div>
-          <div>{val}</div>
+          <div style={{ fontWeight: 500 }}>{val}</div>
           <Text type="secondary" style={{ fontSize: 12 }}>
             {r.supplierCode}
           </Text>
@@ -154,7 +173,7 @@ export const OrderListPage: React.FC = () => {
       title: "含税金额",
       dataIndex: "taxAmount",
       align: "right",
-      width: 140,
+      width: 150,
       render: (val: number, r) => (
         <Text strong>
           {r.currency === "CNY" ? "¥" : `${r.currency} `}
@@ -208,9 +227,9 @@ export const OrderListPage: React.FC = () => {
         <Col>
           <Space align="center" wrap>
             <Title level={4} style={{ margin: 0 }}>
-              采购订单管理（Demo）
+              采购订单管理
             </Title>
-            <Tag color={isUsingMockBackend ? "gold" : "green"}>
+            <Tag bordered={false} color={isUsingMockBackend ? "gold" : "green"}>
               {isUsingMockBackend ? "前端 Mock 演示数据" : "Java 21 实时接口"}
             </Tag>
           </Space>
@@ -231,12 +250,70 @@ export const OrderListPage: React.FC = () => {
         </Col>
       </Row>
 
-      <Card size="small">
-        <Row gutter={[12, 12]}>
+      {/* 顶部轻量化业务汇总条 */}
+      <Row gutter={[12, 12]}>
+        <Col xs={12} sm={8}>
+          <Card
+            bordered={false}
+            size="small"
+            style={{
+              borderRadius: 10,
+              boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+            }}
+          >
+            <Statistic title="当前筛选单据数" value={data?.total ?? 0} suffix="单" />
+          </Card>
+        </Col>
+        <Col xs={12} sm={8}>
+          <Card
+            bordered={false}
+            size="small"
+            style={{
+              borderRadius: 10,
+              boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+            }}
+          >
+            <Statistic
+              title="本页审批中"
+              value={summary.pendingCount}
+              suffix="单"
+              valueStyle={{ color: "#d97706" }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} sm={8}>
+          <Card
+            bordered={false}
+            size="small"
+            style={{
+              borderRadius: 10,
+              boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+            }}
+          >
+            <Statistic
+              title="本页含税金额合计"
+              value={summary.totalAmount}
+              precision={2}
+              prefix="¥"
+              valueStyle={{ color: "#2563eb" }}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* 搜索与表格一体化商业卡片 */}
+      <Card
+        bordered={false}
+        style={{
+          borderRadius: 12,
+          boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
+        }}
+      >
+        <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
           <Col xs={24} sm={12} md={8}>
             <Input
               allowClear
-              prefix={<SearchOutlined />}
+              prefix={<SearchOutlined style={{ color: "#94a3b8" }} />}
               placeholder="搜索订单号 / 供应商名称 / 编码"
               value={keyword}
               onChange={(e) => {
@@ -264,78 +341,87 @@ export const OrderListPage: React.FC = () => {
             />
           </Col>
         </Row>
-      </Card>
 
-      <ResponsiveList<PurchaseOrder>
-        dataSource={data?.data ?? []}
-        loading={isLoading}
-        columns={columns}
-        pagination={{
-          current: page,
-          pageSize,
-          total: data?.total ?? 0,
-          onChange: (p, ps) => {
-            setPage(p);
-            setPageSize(ps);
-          },
-        }}
-        renderMobileCard={(record) => {
-          const cfg = STATUS_MAP[record.status] || {
-            label: record.status,
-            color: "default",
-          };
-          return (
-            <Card size="small" hoverable>
-              <Row justify="space-between" align="middle">
-                <Text strong style={{ fontSize: 15 }}>
-                  {record.orderNo}
-                </Text>
-                <Tag color={cfg.color}>{cfg.label}</Tag>
-              </Row>
-              <div style={{ marginTop: 8 }}>
-                <Text>{record.supplierName}</Text>
-              </div>
-              <Row
-                justify="space-between"
-                style={{ marginTop: 8, fontSize: 13 }}
+        <ResponsiveList<PurchaseOrder>
+          dataSource={data?.data ?? []}
+          loading={isLoading}
+          columns={columns}
+          pagination={{
+            current: page,
+            pageSize,
+            total: data?.total ?? 0,
+            onChange: (p, ps) => {
+              setPage(p);
+              setPageSize(ps);
+            },
+          }}
+          renderMobileCard={(record) => {
+            const cfg = STATUS_MAP[record.status] || {
+              label: record.status,
+              color: "default",
+            };
+            return (
+              <Card
+                size="small"
+                hoverable
+                style={{
+                  borderRadius: 12,
+                  border: "1px solid rgba(148, 163, 184, 0.25)",
+                }}
               >
-                <Text type="secondary">
-                  {record.purchaseGroup} · {record.buyer}
-                </Text>
-                <Text strong style={{ color: "#1677ff" }}>
-                  ¥
-                  {Number(record.taxAmount || 0).toLocaleString("zh-CN", {
-                    minimumFractionDigits: 2,
-                  })}
-                </Text>
-              </Row>
-              <Divider style={{ margin: "10px 0" }} />
-              <Row justify="space-between" align="middle">
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  交期：{record.deliveryDate}
-                </Text>
-                <Space size={8}>
-                  <Button
-                    size="small"
-                    icon={<EditOutlined />}
-                    onClick={() => handleOpenEdit(record)}
-                  >
-                    编辑
-                  </Button>
-                  <Popconfirm
-                    title="确认删除该订单？"
-                    onConfirm={() => handleDelete(record.id)}
-                  >
-                    <Button size="small" danger icon={<DeleteOutlined />}>
-                      删除
+                <Row justify="space-between" align="middle">
+                  <Text strong style={{ fontSize: 15, color: "#2563eb" }}>
+                    {record.orderNo}
+                  </Text>
+                  <Tag bordered={false} color={cfg.color}>
+                    {cfg.label}
+                  </Tag>
+                </Row>
+                <div style={{ marginTop: 8, fontWeight: 500 }}>
+                  {record.supplierName}
+                </div>
+                <Row
+                  justify="space-between"
+                  style={{ marginTop: 8, fontSize: 13 }}
+                >
+                  <Text type="secondary">
+                    {record.purchaseGroup} · {record.buyer}
+                  </Text>
+                  <Text strong style={{ color: "#2563eb", fontSize: 15 }}>
+                    ¥
+                    {Number(record.taxAmount || 0).toLocaleString("zh-CN", {
+                      minimumFractionDigits: 2,
+                    })}
+                  </Text>
+                </Row>
+                <Divider style={{ margin: "10px 0" }} />
+                <Row justify="space-between" align="middle">
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    交期：{record.deliveryDate}
+                  </Text>
+                  <Space size={8}>
+                    <Button
+                      size="small"
+                      icon={<EditOutlined />}
+                      onClick={() => handleOpenEdit(record)}
+                    >
+                      编辑
                     </Button>
-                  </Popconfirm>
-                </Space>
-              </Row>
-            </Card>
-          );
-        }}
-      />
+                    <Popconfirm
+                      title="确认删除该订单？"
+                      onConfirm={() => handleDelete(record.id)}
+                    >
+                      <Button size="small" danger icon={<DeleteOutlined />}>
+                        删除
+                      </Button>
+                    </Popconfirm>
+                  </Space>
+                </Row>
+              </Card>
+            );
+          }}
+        />
+      </Card>
 
       <OrderFormDrawer
         open={drawerOpen}
