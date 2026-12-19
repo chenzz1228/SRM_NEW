@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.haosen.srm.system.mapper.SystemLogMapper">
+
+  <sql id="loginWhere">
+    <where>
+      <if test="loginAccount != null and loginAccount != ''">AND aa.accountname = #{loginAccount}</if>
+      <if test="loginUserName != null and loginUserName != ''">AND aa.username LIKE CONCAT('%', #{loginUserName}, '%')</if>
+      <if test="loginIp != null and loginIp != ''">AND aa.loginip LIKE CONCAT('%', #{loginIp}, '%')</if>
+      <if test="startTime != null and startTime != ''">AND aa.logintime &gt;= #{startTime}</if>
+      <if test="endTime != null and endTime != ''">AND aa.logintime &lt;= #{endTime}</if>
+    </where>
+  </sql>
+  <sql id="operationWhere">
+    <where>
+      <if test="title != null and title != ''">AND title LIKE CONCAT('%', #{title}, '%')</if>
+      <if test="businessType != null and businessType &gt;= 0">AND business_type = #{businessType}</if>
+      <if test="optUserName != null and optUserName != ''">AND oper_name LIKE CONCAT('%', #{optUserName}, '%')</if>
+      <if test="startTime != null and startTime != ''">AND oper_time &gt;= #{startTime}</if>
+      <if test="endTime != null and endTime != ''">AND oper_time &lt;= #{endTime}</if>
+    </where>
+  </sql>
+  <sql id="sapWhere">
+    <where>
+      <if test="infCode != null and infCode != ''">AND interface_code LIKE CONCAT('%', #{infCode}, '%')</if>
+      <if test="infName != null and infName != ''">AND interface_name LIKE CONCAT('%', #{infName}, '%')</if>
+      <if test="requestParams != null and requestParams != ''">AND request_params LIKE CONCAT('%', #{requestParams}, '%')</if>
+      <if test="callResult != null and callResult &gt;= 0">AND call_result = #{callResult}</if>
+      <if test="startTime != null and startTime != ''">AND operate_time &gt;= #{startTime}</if>
+      <if test="endTime != null and endTime != ''">AND operate_time &lt;= #{endTime}</if>
+    </where>
+  </sql>
+  <sql id="oaWhere">
+    <where>
+      inf_type = 1
+      <if test="infCode != null and infCode != ''">AND inf_code LIKE CONCAT('%', #{infCode}, '%')</if>
+      <if test="infName != null and infName != ''">AND inf_name LIKE CONCAT('%', #{infName}, '%')</if>
+      <if test="requestParams != null and requestParams != ''">AND inf_request_params LIKE CONCAT('%', #{requestParams}, '%')</if>
+      <if test="infResult != null and infResult &gt;= 0">AND inf_result = #{infResult}</if>
+      <if test="startTime != null and startTime != ''">AND inf_call_time &gt;= #{startTime}</if>
+      <if test="endTime != null and endTime != ''">AND inf_call_time &lt;= #{endTime}</if>
+    </where>
+  </sql>
+  <sql id="imageWhere">
+    <where>
+      <if test="billCode != null and billCode != ''">AND request_text LIKE CONCAT('%', #{billCode}, '%')</if>
+      <if test="successFlag != null and successFlag &gt;= 0">AND result = #{successFlag}</if>
+      <if test="startTime != null and startTime != ''">AND create_time &gt;= #{startTime}</if>
+      <if test="endTime != null and endTime != ''">AND create_time &lt;= #{endTime}</if>
+    </where>
+  </sql>
+
+  <select id="countLogin" resultType="long">
+    SELECT COUNT(*) FROM log_user_login aa
+    <include refid="loginWhere"/>
+  </select>
+  <select id="selectLogin" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT aa.id AS id, aa.accountname AS loginAccount, aa.username AS loginUserName,
+           aa.logintime AS loginTime, aa.loginip AS loginIp, aa.device_name AS deviceName,
+           aa.user_agent AS userAgent,
+           COALESCE(su.user_type, CASE WHEN aa.supplier_id IS NOT NULL THEN 1 ELSE 0 END) AS userType,
+           aa.login_type AS loginType
+    FROM log_user_login aa
+    LEFT JOIN sp_user su ON su.id = aa.userid
+    <include refid="loginWhere"/>
+    ORDER BY aa.id DESC LIMIT #{pageOffset}, #{pageSize}
+  </select>
+  <select id="selectLoginDetail" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT aa.id AS id, aa.accountname AS loginAccount, aa.username AS loginUserName,
+           aa.logintime AS loginTime, aa.loginip AS loginIp, aa.device_name AS deviceName,
+           aa.user_agent AS userAgent,
+           COALESCE(su.user_type, CASE WHEN aa.supplier_id IS NOT NULL THEN 1 ELSE 0 END) AS userType,
+           aa.login_type AS loginType
+    FROM log_user_login aa
+    LEFT JOIN sp_user su ON su.id = aa.userid
+    WHERE aa.id = #{id}
+  </select>
+
+  <select id="countOperation" resultType="long">
+    SELECT COUNT(*) FROM sys_oper_log
+    <include refid="operationWhere"/>
+  </select>
+  <select id="selectOperation" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT oper_id AS id, title, disk, business_type AS businessType, method,
+           request_method AS requestMethod, operator_type AS operatorType, oper_name AS operName,
+           oper_url AS operUrl, oper_ip AS operIp, LEFT(oper_param, 200) AS operParam,
+           LEFT(json_result, 200) AS jsonResult, status, LEFT(error_msg, 200) AS errorMsg,
+           oper_time AS operTime
+    FROM sys_oper_log
+    <include refid="operationWhere"/>
+    ORDER BY oper_id DESC LIMIT #{pageOffset}, #{pageSize}
+  </select>
+  <select id="selectOperationDetail" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT oper_id AS id, title, disk, business_type AS businessType, method,
+           request_method AS requestMethod, operator_type AS operatorType, oper_name AS operName,
+           oper_url AS operUrl, oper_ip AS operIp, oper_param AS operParam,
+           json_result AS jsonResult, status, error_msg AS errorMsg, oper_time AS operTime
+    FROM sys_oper_log WHERE oper_id = #{id}
+  </select>
+
+  <select id="countSap" resultType="long">
+    SELECT COUNT(*) FROM log_sap_interface
+    <include refid="sapWhere"/>
+  </select>
+  <select id="selectSap" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT id, interface_code AS interfaceCode, interface_name AS interfaceName,
+           call_result AS callResult, LEFT(request_params, 200) AS requestParams,
+           LEFT(response_result, 200) AS responseResult, operate_user AS operateUser,
+           operate_time AS operateTime
+    FROM log_sap_interface
+    <include refid="sapWhere"/>
+    ORDER BY id DESC LIMIT #{pageOffset}, #{pageSize}
+  </select>
+  <select id="selectSapDetail" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT id, interface_code AS interfaceCode, interface_name AS interfaceName,
+           call_result AS callResult, request_params AS requestParams,
+           response_result AS responseResult, operate_user AS operateUser, operate_time AS operateTime
+    FROM log_sap_interface WHERE id = #{id}
+  </select>
+
+  <select id="countOa" resultType="long">
+    SELECT COUNT(*) FROM log_third_party_interface
+    <include refid="oaWhere"/>
+  </select>
+  <select id="selectOa" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT id, inf_code AS infCode, inf_name AS infName, inf_type AS infType,
+           LEFT(inf_request_params, 200) AS infRequestParams, inf_result AS infResult,
+           LEFT(inf_response, 200) AS infResponse, inf_call_time AS infCallTime, inf_call_user AS infCallUser
+    FROM log_third_party_interface
+    <include refid="oaWhere"/>
+    ORDER BY id DESC LIMIT #{pageOffset}, #{pageSize}
+  </select>
+  <select id="selectOaDetail" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT id, inf_code AS infCode, inf_name AS infName, inf_type AS infType, inf_result AS infResult,
+           inf_request_params AS infRequestParams, inf_response AS infResponse,
+           inf_call_time AS infCallTime, inf_call_user AS infCallUser
+    FROM log_third_party_interface WHERE inf_type = 1 AND id = #{id}
+  </select>
+
+  <select id="countImage" resultType="long">
+    SELECT COUNT(*) FROM ps_api_log
+    <include refid="imageWhere"/>
+  </select>
+  <select id="selectImage" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT id, code, name, LEFT(request_text, 200) AS requestText, result,
+           LEFT(response_text, 200) AS responseText, create_user AS createUser, create_time AS createTime
+    FROM ps_api_log
+    <include refid="imageWhere"/>
+    ORDER BY id DESC LIMIT #{pageOffset}, #{pageSize}
+  </select>
+  <select id="selectImageDetail" resultType="com.haosen.srm.system.vo.SystemLogVo">
+    SELECT id, code, name, request_text AS requestText, result, response_text AS responseText,
+           create_user AS createUser, create_time AS createTime
+    FROM ps_api_log WHERE id = #{id}
+  </select>
+</mapper>

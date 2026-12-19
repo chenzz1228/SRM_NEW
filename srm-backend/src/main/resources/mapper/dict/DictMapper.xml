@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.haosen.srm.dict.mapper.DictMapper">
+    <select id="selectItemsByTypes" resultType="com.haosen.srm.dict.vo.DictItemRowVo">
+        SELECT
+            dt.dict_type_value AS dtype,
+            d.item_value AS itemValue,
+            d.item_name AS itemName,
+            d.item_code AS itemCode
+        FROM sp_dict d
+        JOIN sp_dict_type dt ON d.dict_type_id = dt.dict_type_id
+        WHERE dt.dict_type_value IN
+        <foreach collection="types" item="type" open="(" separator="," close=")">
+            #{type}
+        </foreach>
+          AND (d.item_state IS NULL OR d.item_state = 'U' OR d.item_state = '1')
+        ORDER BY dt.dict_type_value, CAST(d.item_value AS UNSIGNED), d.item_value
+    </select>
+</mapper>

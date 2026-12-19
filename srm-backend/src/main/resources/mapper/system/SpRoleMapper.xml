@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.haosen.srm.system.mapper.SpRoleMapper">
+    <select id="selectResources" resultType="com.haosen.srm.system.vo.PermissionResourceVo">
+        SELECT id, parentid AS parentId, name, reskey
+        FROM sp_resources
+        WHERE ishide = 0
+          AND menu_type = #{menuType}
+        ORDER BY level1, sequencing, id
+    </select>
+
+    <select id="selectButtons" resultType="com.haosen.srm.system.vo.ButtonItemVo">
+        SELECT id, resource_id AS resourceId, name, buttom AS code
+        FROM sp_buttom
+        ORDER BY resource_id, id
+    </select>
+
+    <select id="selectSelectedResources" resultType="long">
+        SELECT resid
+        FROM sp_role_res
+        WHERE roleid = #{roleId}
+    </select>
+
+    <select id="selectSelectedButtons" resultType="long">
+        SELECT button_id
+        FROM sp_role_res_button
+        WHERE role_id = #{roleId}
+    </select>
+
+    <update id="updateRoleBasic">
+        UPDATE sp_role
+        SET description = #{description}, remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateSupplierPermission">
+        UPDATE sp_role
+        SET supplier_genre = #{supplierGenre},
+            org_code_gmp = #{orgCodeGmp},
+            org_code = #{orgCode},
+            marketing = #{marketing}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteRoleResourcesByMenuType">
+        DELETE FROM sp_role_res
+        WHERE roleid = #{roleId}
+          AND resid IN (
+              SELECT id
+              FROM sp_resources
+              WHERE menu_type = #{menuType}
+          )
+    </delete>
+
+    <delete id="deleteRoleButtons">
+        DELETE FROM sp_role_res_button
+        WHERE role_id = #{roleId}
+    </delete>
+
+    <insert id="batchInsertRoleResources">
+        INSERT INTO sp_role_res (roleid, resid)
+        VALUES
+        <foreach collection="resourceIds" item="resourceId" separator=",">
+            (#{roleId}, #{resourceId})
+        </foreach>
+    </insert>
+
+    <insert id="batchInsertRoleButtons">
+        INSERT INTO sp_role_res_button (role_id, res_id, button_id)
+        VALUES
+        <foreach collection="buttons" item="button" separator=",">
+            (#{roleId}, #{button.resourceId}, #{button.id})
+        </foreach>
+    </insert>
+
+    <delete id="deleteRoleResourceLinks">
+        DELETE FROM sp_role_res
+        WHERE roleid = #{roleId}
+    </delete>
+</mapper>

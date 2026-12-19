@@ -2,6 +2,7 @@ package com.haosen.srm.dict.controller;
 
 import com.haosen.srm.dict.dto.DictItemDto;
 import com.haosen.srm.dict.service.DictService;
+import com.haosen.srm.dict.vo.CacheClearVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -41,12 +42,12 @@ public class DictController {
 
     @Operation(summary = "清理服务端字典缓存（不传 type 则清空全部）")
     @DeleteMapping("/cache")
-    public Map<String, Object> clearCache(@RequestParam(required = false) String type) {
+    public CacheClearVo clearCache(@RequestParam(required = false) String type) {
         if (StringUtils.hasText(type)) {
             dictService.evict(type);
-            return Map.of("cleared", type);
+            return new CacheClearVo(type);
         }
         dictService.evictAll();
-        return Map.of("cleared", "ALL");
+        return new CacheClearVo("ALL");
     }
 }

@@ -1,14 +1,14 @@
 package com.haosen.srm.dict.service;
 
 import com.haosen.srm.dict.dto.DictItemDto;
+import com.haosen.srm.dict.mapper.DictMapper;
+import com.haosen.srm.dict.vo.DictItemRowVo;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 /**
  * 全局字典服务：直连 SRM sp_dict + sp_dict_type 表，并内置服务端内存缓存
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DictService {
 
-    private final JdbcTemplate jdbcTemplate;
+    private final DictMapper dictMapper;
 
     /** 服务端内存缓存：dict_type_value -> 字典项列表 */
     private final Map<String, List<DictItemDto>> cache = new ConcurrentHashMap<>();
@@ -81,28 +81,18 @@ public class DictService {
     }
 
     private void loadFromDb(List<String> types) {
-        String placeholders = types.stream().map(t -> "?").collect(Collectors.joining(","));
-        String sql = """
-            SELECT dt.dict_type_value AS dtype, d.item_value, d.item_name, d.item_code
-            FROM sp_dict d
-            JOIN sp_dict_type dt ON d.dict_type_id = dt.dict_type_id
-            WHERE dt.dict_type_value IN (%s)
-              AND (d.item_state IS NULL OR d.item_state = 'U' OR d.item_state = '1')
-            ORDER BY dt.dict_type_value, CAST(d.item_value AS UNSIGNED), d.item_value
-            """.formatted(placeholders);
-
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, types.toArray());
+        List<DictItemRowVo> rows = dictMapper.selectItemsByTypes(types);
 
         Map<String, List<DictItemDto>> grouped = new HashMap<>();
         for (String t : types) {
             grouped.put(t, new ArrayList<>());
         }
 
-        for (Map<String, Object> r : rows) {
-            String dtype = String.valueOf(r.get("dtype"));
-            String val = r.get("item_value") == null ? "" : String.valueOf(r.get("item_value"));
-            String label = r.get("item_name") == null ? "" : String.valueOf(r.get("item_name"));
-            String code = r.get("item_code") == null ? "" : String.valueOf(r.get("item_code"));
+        for (DictItemRowVo r : rows) {
+            String dtype = r.getDtype();
+            String val = r.getItemValue() == null ? "" : r.getItemValue();
+            String label = r.getItemName() == null ? "" : r.getItemName();
+            String code = r.getItemCode() == null ? "" : r.getItemCode();
             grouped.computeIfAbsent(dtype, k -> new ArrayList<>())
                 .add(new DictItemDto(val, label, code));
         }
