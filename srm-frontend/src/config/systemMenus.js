@@ -2,6 +2,7 @@ import React from "react";
 
 import {
   SettingOutlined,
+  ApartmentOutlined,
   BookOutlined,
   FolderOutlined,
   FileSearchOutlined,
@@ -13,7 +14,7 @@ import {
 
 /**
  * 静态固化的「系统管理」菜单树（来源：SRM 测试库 haosen_srm.sp_resources）
- * 当前迁移「用户管理」「角色管理」「字典管理」与「日志管理」核心功能。
+ * 当前迁移「用户管理」「角色管理」「字典管理」「组织机构」与「日志管理」核心功能。
  */
 export const SYSTEM_MENU_TREE = {
   id: "1",
@@ -38,6 +39,12 @@ export const SYSTEM_MENU_TREE = {
       name: "字典管理",
       reskey: "dicManager",
       legacyUrl: "/dic/dicTypeList",
+    },
+    {
+      id: "1000000491",
+      name: "组织机构",
+      reskey: "organization",
+      legacyUrl: "/organization/listUI",
     },
     {
       id: "151",
@@ -82,6 +89,7 @@ export const SYSTEM_MENU_TREE = {
 
 const MENU_ICONS = {
   "1": React.createElement(SettingOutlined),
+  "1000000491": React.createElement(ApartmentOutlined),
   "2": React.createElement(UserOutlined),
   "3": React.createElement(TeamOutlined),
   "5": React.createElement(BookOutlined),

@@ -19,6 +19,8 @@ export function ResponsiveList({
   rowSelection,
   onRow,
   pagination,
+  expandable,
+  mobileDataSource,
   renderMobileCard,
 }) {
   const screens = useBreakpoint();
@@ -32,6 +34,7 @@ export function ResponsiveList({
         columns={columns}
         rowSelection={rowSelection}
         onRow={onRow}
+        expandable={expandable}
         loading={loading}
         scroll={{ x: "max-content" }}
         size="middle"
@@ -59,7 +62,7 @@ export function ResponsiveList({
         </Card>
       ) : (
         <List
-          dataSource={dataSource}
+          dataSource={mobileDataSource || dataSource}
           renderItem={(item) => (
             <div style={{ marginBottom: 12 }}>{renderMobileCard(item)}</div>
           )}

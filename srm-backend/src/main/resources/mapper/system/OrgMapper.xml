@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.haosen.srm.system.mapper.OrgMapper">
+    <sql id="orgColumns">
+        o.org_id AS orgId,
+        o.org_code AS orgCode,
+        o.org_name AS orgName,
+        o.short_name AS shortName,
+        o.org_parent_id AS orgParentId,
+        o.parent_code AS parentCode,
+        o.org_level AS orgLevel,
+        o.org_city AS orgCity,
+        o.leader_person AS leaderPerson,
+        u.username AS leaderName,
+        o.cost_center AS costCenter,
+        o.state,
+        o.remark,
+        o.enterprise_id AS enterpriseId,
+        o.create_date AS createDate,
+        o.modify_date AS modifyDate,
+        o.last_modify AS lastModify
+    </sql>
+
+    <select id="selectOrgList" resultType="com.haosen.srm.system.vo.OrgTreeNodeVo">
+        SELECT
+            <include refid="orgColumns"/>
+        FROM sp_org o
+        LEFT JOIN sp_user u ON u.id = o.leader_person
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (o.org_code LIKE CONCAT('%', #{keyword}, '%')
+                  OR o.org_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="orgCity != null and orgCity != ''">
+                AND o.org_city = #{orgCity}
+            </if>
+            <if test="state != null and state != ''">
+                AND o.state = #{state}
+            </if>
+        </where>
+        ORDER BY o.org_id ASC
+    </select>
+
+    <select id="selectOrgById" resultType="com.haosen.srm.system.entity.SpOrg">
+        SELECT org_id, org_code, org_name, short_name, org_parent_id, parent_code,
+               org_level, org_city, leader_person, cost_center, state, remark,
+               enterprise_id, create_date, modify_date, last_modify
+        FROM sp_org
+        WHERE org_id = #{orgId}
+    </select>
+
+    <select id="countOrgCode" resultType="long">
+        SELECT COUNT(1)
+        FROM sp_org
+        WHERE org_code = #{orgCode}
+        <if test="excludeId != null">
+            AND org_id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countChildren" resultType="long">
+        SELECT COUNT(1)
+        FROM sp_org
+        WHERE org_parent_id = #{orgId}
+          AND state = '1'
+    </select>
+
+    <insert id="insertOrg" parameterType="com.haosen.srm.system.entity.SpOrg"
+            useGeneratedKeys="true" keyProperty="orgId" keyColumn="org_id">
+        INSERT INTO sp_org (
+            org_code, org_name, short_name, org_parent_id, parent_code,
+            org_level, org_city, leader_person, cost_center, state, remark,
+            enterprise_id, create_date, modify_date, last_modify
+        ) VALUES (
+            #{orgCode}, #{orgName}, #{shortName}, #{orgParentId}, #{parentCode},
+            #{orgLevel}, #{orgCity}, #{leaderPerson}, #{costCenter}, #{state}, #{remark},
+            #{enterpriseId}, NOW(), NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateOrg" parameterType="com.haosen.srm.system.entity.SpOrg">
+        UPDATE sp_org
+        SET org_code = #{orgCode},
+            org_name = #{orgName},
+            short_name = #{shortName},
+            org_parent_id = #{orgParentId},
+            parent_code = #{parentCode},
+            org_level = #{orgLevel},
+            org_city = #{orgCity},
+            leader_person = #{leaderPerson},
+            cost_center = #{costCenter},
+            state = #{state},
+            remark = #{remark},
+            modify_date = NOW(),
+            last_modify = NOW()
+        WHERE org_id = #{orgId}
+    </update>
+
+    <update id="disableOrg">
+        UPDATE sp_org
+        SET state = '0', modify_date = NOW(), last_modify = NOW()
+        WHERE org_id = #{orgId}
+    </update>
+</mapper>

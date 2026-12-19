@@ -19,6 +19,7 @@ import { RoleListPage } from "./pages/system/roles/list";
 import { SystemPlaceholderPage } from "./pages/system/placeholder";
 import { LogPage } from "./pages/system/logs";
 import { DictPage } from "./pages/system/dict";
+import { OrganizationPage } from "./pages/system/org";
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false);
@@ -81,6 +82,7 @@ export default function App() {
                 <Route index element={<Navigate to="/system/3" replace />} />
                 <Route path="/system/3" element={<RoleListPage />} />
                 <Route path="/system/5" element={<DictPage />} />
+                <Route path="/system/1000000491" element={<OrganizationPage />} />
                 <Route path="/system/154" element={<LogPage key="login" kind="login" />} />
                 <Route path="/system/1000000485" element={<LogPage key="operation" kind="operation" />} />
                 <Route path="/system/153" element={<LogPage key="sap" kind="sap" />} />

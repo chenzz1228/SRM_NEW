@@ -23,6 +23,7 @@ import {
 
 import {
   AppstoreOutlined,
+  ApartmentOutlined,
   BellOutlined,
   BookOutlined,
   DashboardOutlined,
@@ -72,6 +73,7 @@ const NOTIFICATIONS = [
 function buildAntdMenuItems(node) {
   const iconMap = {
     "1": <SettingOutlined />,
+    "1000000491": <ApartmentOutlined />,
     "2": <UserOutlined />,
     "3": <TeamOutlined />,
     "5": <BookOutlined />,
